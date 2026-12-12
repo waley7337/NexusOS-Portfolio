@@ -28,7 +28,7 @@ describe("StarEntry drives the real NexusOS cinematic", () => {
         <StarEntry onEnter={onEnter} />
       </LanguageProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: /enter portfolio/i }));
+    fireEvent.click(screen.getByRole("button", { name: /explore my work/i }));
 
     expect(useUiStore.getState().spaceStage).toBe("travel");
     expect(useUiStore.getState().isAuthEntryActive).toBe(true);

@@ -13,11 +13,13 @@ import { TransparencySection } from "~/sections/TransparencySection";
 import { DemoAccessSection } from "~/sections/DemoAccessSection";
 import { ContactSection } from "~/sections/ContactSection";
 
-/** Page order mirrors the registry: positioning, services, case studies, then supporting sections. */
+/** Page order mirrors the registry: overview, about, contact, services, case studies, then supporting sections. */
 export function Portfolio() {
   return (
     <div className="portfolio-sheet">
       <Hero />
+      <TransparencySection />
+      <ContactSection />
       <ServicesSection />
       <DispomonsterSection />
       <DispomonsterEngineeringSection />
@@ -31,9 +33,7 @@ export function Portfolio() {
       <GhostProtocolArchitectureSection />
       <GhostProtocolLibrarySection />
       <ProjectsSection />
-      <TransparencySection />
       <DemoAccessSection />
-      <ContactSection />
     </div>
   );
 }

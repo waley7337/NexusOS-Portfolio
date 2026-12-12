@@ -47,7 +47,7 @@ describe("App", () => {
     const menu = createEvent.contextMenu(door);
     fireEvent(door, menu);
     expect(menu.defaultPrevented).toBe(true);
-    expect(screen.getByRole("button", { name: /enter portfolio/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /explore my work/i })).toBeEnabled();
   });
 
   it("deep links skip the intro and render every section", () => {
@@ -140,7 +140,9 @@ describe("App", () => {
     window.history.replaceState(null, "", "/#dispomonster");
     render(<App />);
     const ids = [...document.querySelectorAll("main section")].map((section) => section.id);
-    expect(ids.slice(0, 5)).toEqual(["overview", "services", "dispomonster", "dispomonster-engineering", "dispomonster-architecture"]);
+    expect(ids.slice(0, 7)).toEqual([
+      "overview", "transparency", "contact", "services", "dispomonster", "dispomonster-engineering", "dispomonster-architecture",
+    ]);
     expect(ids.indexOf("dispomonster-architecture")).toBeLessThan(ids.indexOf("nexusos"));
     const region = screen.getByRole("region", { name: "DispoMonster" });
     expect(region).toHaveTextContent("Applify GmbH");
@@ -284,7 +286,8 @@ describe("App", () => {
       ...PROJECT_TAB_LABELS,
     ]);
     expect(ids.indexOf("ghost-protocol-library")).toBeLessThan(ids.indexOf("projects"));
-    expect(ids.at(-1)).toBe("contact");
+    expect(ids.slice(0, 4)).toEqual(["overview", "transparency", "contact", "services"]);
+    expect(ids.slice(-2)).toEqual(["projects", "demos"]);
     const groups = [...document.querySelectorAll("[data-nav-group]")].map((node) => ({ tag: node.tagName, text: node.textContent }));
     expect(groups).toEqual([
       { tag: "P", text: "DispoMonster" },
