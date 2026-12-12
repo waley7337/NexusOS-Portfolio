@@ -5,12 +5,17 @@ import { Card } from "@/components/ui/card";
 import { Row, RowGroup } from "@/components/ui/structure";
 import { GhostCompanyDemoCard } from "~/components/DemoAccessCards";
 import { ProjectProgress } from "~/components/ProjectProgress";
-import { ghostDocs } from "~/data/ghostProtocol";
+import { ProjectWalkthrough } from "~/components/ProjectWalkthrough";
+import { ProjectScreenshots } from "~/components/ProjectScreenshots";
+import { ghostInterfaceShots } from "~/data/assets";
+import { ghostDocs, ghostScreenshotNote } from "~/data/ghostProtocol";
 import { usePick, usePortfolioLanguage } from "~/i18n/language";
 import { openDocName, ui } from "~/i18n/ui";
 import { otherProjects } from "~/data/projects";
 import { sectionTitle } from "~/sections/registry";
 import { Section } from "~/sections/Section";
+import { CaseStudyGlance } from "~/components/CaseStudyGlance";
+import { ghostGlance } from "~/data/positioning";
 
 const project = otherProjects.find((entry) => entry.name === "Ghost Protocol");
 
@@ -79,8 +84,12 @@ export function GhostProtocolSection() {
           </Row>
         </RowGroup>
       </Card>
+      <CaseStudyGlance glance={ghostGlance} project="ghost-protocol" />
 
       <GhostCompanyDemoCard idSuffix="-overview" />
+
+      <ProjectWalkthrough project="ghost-protocol" />
+      <ProjectScreenshots shots={ghostInterfaceShots} note={ghostScreenshotNote} />
 
       <div className="space-y-3">
         <p className="eyebrow">{t(ui.technicalExplanation)}</p>

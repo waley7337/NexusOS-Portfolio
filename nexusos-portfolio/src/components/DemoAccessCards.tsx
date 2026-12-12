@@ -4,7 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
-  companyPortfolioLink,
+  DEMO_SIGN_IN_AVAILABLE,
+  demoSignInPaused,
   ghostDemoAccount,
   nexusDemoAccount,
   nexusGithub,
@@ -105,6 +106,15 @@ function CopyControl({
   );
 }
 
+function SignInPaused({ testId }: { testId: string }) {
+  const t = usePick();
+  return (
+    <p className="rounded-control border border-border bg-muted/40 p-3 text-small text-muted-foreground" data-testid={testId}>
+      {t(demoSignInPaused)}
+    </p>
+  );
+}
+
 function Credential({
   label,
   value,
@@ -150,25 +160,14 @@ export function NexusCompanyDemoCard({ idSuffix = "" }: { idSuffix?: string }) {
         <p className="text-body text-muted-foreground">{t(nexusos.subtitle)}</p>
       </div>
 
+      {DEMO_SIGN_IN_AVAILABLE && (
       <div className="space-y-1">
         <p className="text-small font-medium text-foreground">{t(ui.companyUrl)}</p>
         <p className="text-machine-value break-all" data-testid={`company-portfolio-id${idSuffix}`}>
           {profile.companyPortfolioId}
         </p>
       </div>
-
-      <div className="space-y-1">
-        <p className="text-small font-medium text-foreground">{t(ui.companyPortfolioLink)}</p>
-        <a
-          className="focus-ring break-all rounded-control text-sm font-medium text-primary hover:underline"
-          href={companyPortfolioLink}
-          target="_blank"
-          rel="noreferrer"
-          data-testid={`company-portfolio-link${idSuffix}`}
-        >
-          {companyPortfolioLink}
-        </a>
-      </div>
+      )}
 
       <div className="space-y-1">
         <p className="text-small font-medium text-foreground">{t(ui.openLiveApplicationLabel)}</p>
@@ -183,6 +182,8 @@ export function NexusCompanyDemoCard({ idSuffix = "" }: { idSuffix?: string }) {
         </a>
       </div>
 
+      {DEMO_SIGN_IN_AVAILABLE ? (
+        <>
       <Credential
         label={t(ui.demoEmail)}
         value={nexusDemoAccount.email}
@@ -201,6 +202,10 @@ export function NexusCompanyDemoCard({ idSuffix = "" }: { idSuffix?: string }) {
         testId={`nexusos-demo-password${idSuffix}`}
         idSuffix={idSuffix}
       />
+        </>
+      ) : (
+        <SignInPaused testId={`nexusos-sign-in-paused${idSuffix}`} />
+      )}
 
       <div className="mt-auto flex flex-wrap gap-2">
         <a
@@ -255,6 +260,8 @@ export function GhostCompanyDemoCard({ idSuffix = "" }: { idSuffix?: string }) {
         </a>
       </div>
 
+      {DEMO_SIGN_IN_AVAILABLE ? (
+        <>
       <Credential
         label={t(ui.demoEmail)}
         value={ghostDemoAccount.email}
@@ -273,6 +280,10 @@ export function GhostCompanyDemoCard({ idSuffix = "" }: { idSuffix?: string }) {
         testId={`ghost-demo-password${idSuffix}`}
         idSuffix={idSuffix}
       />
+        </>
+      ) : (
+        <SignInPaused testId={`ghost-sign-in-paused${idSuffix}`} />
+      )}
 
       <div className="mt-auto flex flex-wrap gap-2">
         <a

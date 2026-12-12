@@ -1,25 +1,25 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { cleanup, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, createEvent, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useUiStore } from "@/stores/ui";
 import App from "~/App";
-import { cv, DEGREE_PRIVACY_NOTICE } from "~/data/assets";
+import { cv } from "~/data/assets";
 import {
-  DEMO_ACCESS_NOTE,
-  companyPortfolioLink,
+  DEMO_SIGN_IN_AVAILABLE,
+  demoAccessPausedNote,
+  demoSignInPaused,
   ghostDemoAccount,
   nexusDemoAccount,
   nexusGithub,
-  nexusLiveApplication,
 } from "~/data/demoAccess";
 import { ghostDocs } from "~/data/ghostProtocol";
-import { objectiveParagraphs } from "~/data/objective";
-import { nexusos } from "~/data/nexusos";
+import { engineering } from "~/data/dispomonsterEngineering";
+import { DISPOMONSTER_MEDIA_APPROVED } from "~/data/mediaApproval";
+import { about, hero, position, proof, services } from "~/data/positioning";
+import { walkthroughs } from "~/data/walkthroughs";
 import { profile } from "~/data/profile";
-import { otherProjects } from "~/data/projects";
-import { transparencyDetail, transparencyOpening, transparencyTitle, transparencyWorkflowLink, verificationWorkflow } from "~/data/transparency";
-import { SECTIONS } from "~/sections/registry";
+import { PROJECT_TAB_LABELS, SECTIONS } from "~/sections/registry";
 
 describe("App", () => {
   beforeEach(() => {
@@ -51,10 +51,15 @@ describe("App", () => {
   });
 
   it("deep links skip the intro and render every section", () => {
-    window.history.replaceState(null, "", "/#cv");
+    window.history.replaceState(null, "", "/#contact");
     render(<App />);
     expect(screen.getByTestId("portfolio-shell")).toBeInTheDocument();
     for (const name of [
+      "Overview",
+      "Services",
+      "DispoMonster",
+      "DispoMonster Engineering",
+      "DispoMonster Architecture",
       "NexusOS",
       "NexusOS Workflow",
       "NexusOS Architecture",
@@ -63,9 +68,8 @@ describe("App", () => {
       "Ghost Protocol Workflow",
       "Ghost Protocol Architecture",
       "Ghost Protocol Library",
-      "CV",
-      "Education",
-      "Other projects",
+      "Selected work",
+      "About",
       "Live demos & access",
       "Contact",
     ]) {
@@ -74,97 +78,105 @@ describe("App", () => {
     for (const label of SECTIONS.map((section) => section.label)) {
       expect(screen.getAllByRole("link", { name: label }).length).toBeGreaterThanOrEqual(1);
     }
-    const degree = within(screen.getByTestId("degree-download"));
-    expect(degree.getByTestId("privacy-notice")).toHaveTextContent(DEGREE_PRIVACY_NOTICE.en);
-    const view = degree.getByRole("link", { name: "View PDF" });
-    expect(view).toHaveAttribute("href", "/documents/education/licence-etudes-anglophones-strasbourg-2020.pdf");
-    expect(view).toHaveAccessibleDescription(DEGREE_PRIVACY_NOTICE.en);
-    expect(degree.queryByRole("link", { name: "Download" })).not.toBeInTheDocument();
-    const downloads = screen.getAllByRole("link", { name: "Download" });
-    expect(downloads).toHaveLength(1);
-    expect(downloads[0]).toHaveAttribute("href", cv.src);
-    expect(downloads[0]).toHaveAttribute("download", "waley-el-nagdi-cv-de.pdf");
-    const cvPreview = screen.getByTestId("preview-cv-de");
-    expect(cvPreview).toHaveAttribute("data-preview-guard", "true");
-    const menu = createEvent.contextMenu(cvPreview);
-    fireEvent(cvPreview, menu);
-    expect(menu.defaultPrevented).toBe(true);
-    const bio = screen.getByText(/self-taught developer/i);
-    expect(bio.closest("[data-preview-guard]")).toBeNull();
-    const bioMenu = createEvent.contextMenu(bio);
-    fireEvent(bio, bioMenu);
-    expect(bioMenu.defaultPrevented).toBe(true);
     const interfaceShot = screen.getByRole("img", { name: "Mission Control — dark" });
-    expect(interfaceShot.closest("[data-preview-guard]")).toBeNull();
     const shotMenu = createEvent.contextMenu(interfaceShot);
     fireEvent(interfaceShot, shotMenu);
     expect(shotMenu.defaultPrevented).toBe(true);
-    expect(screen.queryByText(/available on request/i)).not.toBeInTheDocument();
     expect(screen.getByTestId("project-status")).toHaveTextContent(
       "actively developed software platform with core modules implemented and further development ongoing.",
     );
     expect(screen.getByRole("link", { name: "+43 676 5119613" })).toHaveAttribute("href", "tel:+436765119613");
   });
 
-  it("shows the CV as an image shot and links Ghost Protocol from contact", () => {
-    window.history.replaceState(null, "", "/#cv");
-    render(<App />);
-    const cvRegion = screen.getByRole("region", { name: "CV" });
-    expect(cvRegion.querySelector("object, embed, iframe")).toBeNull();
-    const shot = within(cvRegion).getByRole("button", { name: `Inspect ${cv.title.en}` });
-    expect(shot).toHaveAttribute("data-preview-guard", "true");
-    const preview = shot.querySelector("img");
-    expect(preview).not.toBeNull();
-    expect(preview).toHaveAttribute("src", cv.preview);
-    expect(preview?.getAttribute("src")).toMatch(/\.webp$/);
-    const css = readFileSync(path.join(process.cwd(), "src/styles/portfolio.css"), "utf8");
-    expect(css).toMatch(/\.doc-shot \{[^}]*max-width:\s*17rem;/);
-    expect(within(cvRegion).getByRole("link", { name: "View PDF" })).toHaveAttribute("href", cv.src);
-    expect(within(cvRegion).getByRole("link", { name: "Download" })).toHaveAttribute("download", "waley-el-nagdi-cv-de.pdf");
-    expect(screen.getAllByRole("link", { name: "Download" })).toHaveLength(1);
-
-    fireEvent.click(shot);
-    const dialog = screen.getByRole("dialog", { name: cv.title.en });
-    expect(dialog.querySelector("object, embed, iframe")).toBeNull();
-    expect(within(dialog).getByRole("img", { name: cv.title.en })).toHaveAttribute("src", cv.preview);
-    expect(within(dialog).getByRole("link", { name: "View PDF" })).toHaveAttribute("href", cv.src);
-    expect(within(dialog).getByRole("link", { name: "Download" })).toHaveAttribute("href", cv.src);
-    fireEvent.click(screen.getByTestId("cv-lightbox-scrim"));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(shot).toHaveFocus();
-
-    const contact = screen.getByRole("region", { name: "Contact" });
-    const ghost = within(contact).getByRole("link", { name: "Ghost Protocol" });
-    expect(ghost).toHaveAttribute("href", "https://ghost-protocol-pi.vercel.app");
-    expect(ghost).toHaveAttribute("target", "_blank");
-    expect(within(contact).getByRole("link", { name: profile.email })).toHaveAttribute("href", `mailto:${profile.email}`);
-    expect(within(contact).getByRole("link", { name: "+43 676 5119613" })).toHaveAttribute("href", "tel:+436765119613");
-    expect(within(contact).getByRole("link", { name: "github.com/waley7337" })).toHaveAttribute("href", profile.github);
-    expect(within(contact).getByRole("link", { name: "nexuops.com/login" })).toHaveAttribute("href", "https://nexuops.com/login");
-    expect(within(screen.getByRole("region", { name: "NexusOS Architecture" })).queryByRole("link", { name: "Download" })).not.toBeInTheDocument();
-    expect(within(screen.getByRole("region", { name: "Ghost Protocol Architecture" })).queryByRole("link", { name: "Download" })).not.toBeInTheDocument();
+  it("publishes no educational background, CV download or degree", () => {
+    window.history.replaceState(null, "", "/#overview");
+    const { container } = render(<App />);
+    expect(screen.queryByRole("region", { name: "CV" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Education" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Download" })).not.toBeInTheDocument();
+    const text = container.textContent ?? "";
+    for (const term of ["Strasbourg", "Licence", "LISAA", "degree", "apprenticeship", "Ausbildung", "Diplom"]) {
+      expect(text).not.toContain(term);
+    }
+    expect(container.querySelector('a[href^="/documents/cv"], a[href^="/documents/education"]')).toBeNull();
+    expect(cv.status).toBe("withheld");
   });
 
-  it("lists the verified other projects and no unverified names", () => {
-    window.history.replaceState(null, "", "/#projects");
+  it("leads with the professional position, positioning and a direct call to action", () => {
+    window.history.replaceState(null, "", "/#overview");
     render(<App />);
-    const projects = screen.getByRole("region", { name: "Other projects" });
-    expect(projects).not.toHaveTextContent("Ghost Protocol");
-    expect(projects).toHaveTextContent("Pentest Report Generator (v1)");
-    expect(projects).toHaveTextContent("Prototype · local only");
-    expect(within(projects).queryByRole("link", { name: "Live web app" })).not.toBeInTheDocument();
-    expect(projects.querySelector('[data-project="Ghost Protocol"]')).toBeNull();
-    const pentest = projects.querySelector<HTMLElement>('[data-project="Pentest Report Generator (v1)"]');
-    expect(pentest).not.toBeNull();
-    expect(pentest).toHaveAttribute("data-layout", "horizontal");
-    expect(within(pentest as HTMLElement).queryByRole("link", { name: /demo/i })).not.toBeInTheDocument();
-    const repos = within(projects).getAllByRole("link", { name: "GitHub" });
-    expect(repos.map((a) => a.getAttribute("href"))).toEqual(["https://github.com/waley7337/pentest-report-tool"]);
-    expect(projects).not.toHaveTextContent(/PermissionGraph|Contract Sentinel|Client Portal/i);
-    expect(projects.textContent).not.toMatch(/github\.com\/waley7337\/nexusos/i);
+    const overview = screen.getByRole("region", { name: "Overview" });
+    expect(within(overview).getByTestId("current-position")).toHaveTextContent("Backend & Systems Engineer at Applify GmbH, Austria");
+    expect(overview).toHaveTextContent(position.positioning.en);
+    expect(within(overview).getByRole("heading", { level: 1 })).toHaveTextContent(hero.headline.en);
+    expect(overview).toHaveTextContent(hero.current.en);
+    expect(within(overview).getByTestId("hero-primary-cta")).toHaveAttribute("href", "#contact");
+    expect(within(overview).getByRole("link", { name: hero.secondaryCta.en })).toHaveAttribute("href", "#dispomonster");
+    for (const item of proof) expect(overview).toHaveTextContent(item.value);
+    const text = document.body.textContent ?? "";
+    for (const phrase of [/passionate/i, /bringing ideas to life/i, /innovative solutions/i, /\bDeveloper\b(?! ID)/]) {
+      expect(text).not.toMatch(phrase);
+    }
   });
 
-  it("keeps NexusOS sign-in links on /login while the demo section publishes the supplied accounts", () => {
+  it("lists every service with an outcome and a link to the work that proves it", () => {
+    window.history.replaceState(null, "", "/#services");
+    render(<App />);
+    const region = screen.getByRole("region", { name: "Services" });
+    for (const service of services) {
+      const heading = within(region).getByRole("heading", { level: 3, name: service.title.en });
+      const card = heading.closest("li") as HTMLElement;
+      expect(card).toHaveTextContent(service.outcome.en);
+      for (const link of service.proof) {
+        expect(document.getElementById(link.href.slice(1))).not.toBeNull();
+      }
+    }
+    expect(within(region).getByRole("link", { name: "Request a technical consultation" }).getAttribute("href")).toMatch(
+      new RegExp(`^mailto:${profile.email}\\?subject=`),
+    );
+  });
+
+  it("presents DispoMonster first as an in-page case study at Applify GmbH", () => {
+    window.history.replaceState(null, "", "/#dispomonster");
+    render(<App />);
+    const ids = [...document.querySelectorAll("main section")].map((section) => section.id);
+    expect(ids.slice(0, 5)).toEqual(["overview", "services", "dispomonster", "dispomonster-engineering", "dispomonster-architecture"]);
+    expect(ids.indexOf("dispomonster-architecture")).toBeLessThan(ids.indexOf("nexusos"));
+    const region = screen.getByRole("region", { name: "DispoMonster" });
+    expect(region).toHaveTextContent("Applify GmbH");
+    expect(region).toHaveTextContent("In development");
+    expect(within(region).getByTestId("dispomonster-glance")).toHaveTextContent("Business problem");
+    const overall = within(region).getByRole("progressbar", { name: /DispoMonster: tasks with pass evidence/i });
+    expect(overall).toHaveAttribute("aria-valuenow", "32");
+    expect(region).toHaveTextContent("133 of 414 in-scope tasks");
+    const release = within(region).getByRole("progressbar", { name: /Production release, 12 December/i });
+    expect(release).toHaveAttribute("aria-valuenow", "100");
+    expect(region).toHaveTextContent("post-deployment soak test is still pending");
+    expect(region).not.toHaveTextContent("still pending at the last verified production checkpoint");
+    const engineeringRegion = screen.getByRole("region", { name: "DispoMonster Engineering" });
+    for (const area of engineering.areas) {
+      expect(within(engineeringRegion).getByRole("heading", { level: 3, name: area.title.en })).toBeInTheDocument();
+      expect(engineeringRegion).toHaveTextContent(area.value.en);
+    }
+    const architectureRegion = screen.getByRole("region", { name: "DispoMonster Architecture" });
+    expect(architectureRegion).toHaveTextContent("Disaster recovery is therefore not claimed");
+    expect(document.querySelector('a[href^="/dispomonster"]')).toBeNull();
+  });
+
+  it("keeps unapproved DispoMonster media out of the page and out of public/", () => {
+    window.history.replaceState(null, "", "/#dispomonster");
+    render(<App />);
+    const region = screen.getByRole("region", { name: "DispoMonster" });
+    expect(DISPOMONSTER_MEDIA_APPROVED).toBe(false);
+    expect(within(region).getByTestId("dispomonster-media-withheld")).toBeInTheDocument();
+    expect(region.querySelector("video, img")).toBeNull();
+    expect(document.querySelector('[src*="dispomonster"], [href*="/images/dispomonster"], [href*="/videos/dispomonster"]')).toBeNull();
+    for (const dir of ["public/images/dispomonster", "public/videos/dispomonster"]) {
+      expect(existsSync(path.join(process.cwd(), dir)), dir).toBe(false);
+    }
+  });
+
+  it("keeps NexusOS sign-in links and the public application links", () => {
     window.history.replaceState(null, "", "/#nexusos");
     const { container } = render(<App />);
     const nexus = screen.getByRole("region", { name: "NexusOS" });
@@ -195,198 +207,100 @@ describe("App", () => {
     spy.mockRestore();
   });
 
-  it("shows the supplied demo credentials on the matching cards", async () => {
+  it("keeps demo links but pauses sign-in without rendering any credentials", () => {
     window.history.replaceState(null, "", "/#demos");
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     const { container } = render(<App />);
     const demos = screen.getByRole("region", { name: "Live demos & access" });
-    const ghost = otherProjects.find((project) => project.name === "Ghost Protocol");
-    const nexusCard = demos.querySelector<HTMLElement>('[data-demo="NexusOS"]');
-    const ghostCard = demos.querySelector<HTMLElement>('[data-demo="Ghost Protocol"]');
-    expect(nexusCard).not.toBeNull();
-    expect(ghostCard).not.toBeNull();
-
-    expect(profile.liveApp.url).toBe("https://nexuops.com/login");
-    expect(profile.companyPortfolioId).toBe("el-nagdi-s-portfolio");
-    expect(nexusLiveApplication).toBe("https://nexuops.com");
-    expect(companyPortfolioLink).toBe("https://nexus-os-portfolio-delta.vercel.app/#nexusos");
-    expect(nexusDemoAccount).toEqual({ email: "waleyelnagdi7@gmail.com", password: "COMPANYcomp170106@" });
-    expect(ghostDemoAccount).toEqual({ email: "nagdi9697@gmail.com", password: "COMPcomp170106@" });
-    expect(ghost?.demo?.href).toBe("https://ghost-protocol-pi.vercel.app");
-    expect(DEMO_ACCESS_NOTE).toBe(
-      "Demo access credentials are provided above for both NexusOS and Ghost Protocol. Open the corresponding live demo and use the listed email and password to sign in.",
+    const nexus = within(demos.querySelector<HTMLElement>('[data-demo="NexusOS"]')!);
+    const ghost = within(demos.querySelector<HTMLElement>('[data-demo="Ghost Protocol"]')!);
+    expect(DEMO_SIGN_IN_AVAILABLE).toBe(false);
+    expect(nexus.getByTestId("nexusos-open-live")).toHaveAttribute("href", "https://nexuops.com");
+    expect(nexus.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", nexusGithub);
+    expect(ghost.getByRole("link", { name: "Open Ghost Protocol Demo" })).toHaveAttribute(
+      "href", "https://ghost-protocol-pi.vercel.app",
     );
+    expect(nexus.getByTestId("nexusos-sign-in-paused")).toHaveTextContent(demoSignInPaused.en);
+    expect(ghost.getByTestId("ghost-sign-in-paused")).toHaveTextContent(demoSignInPaused.en);
+    expect(screen.getByTestId("demo-access-footer")).toHaveTextContent(demoAccessPausedNote.en);
+    const text = container.textContent ?? "";
+    expect(text).not.toContain(nexusDemoAccount.password);
+    expect(text).not.toContain(ghostDemoAccount.password);
+    expect(text).not.toContain(ghostDemoAccount.email);
+  });
 
-    expect(within(nexusCard as HTMLElement).getByRole("heading", { name: "NexusOS — Company Demo Access" })).toBeInTheDocument();
-    expect(nexusCard).toHaveTextContent(nexusos.subtitle.en);
-    expect(within(nexusCard as HTMLElement).getByTestId("company-portfolio-id")).toHaveTextContent("el-nagdi-s-portfolio");
-    expect(within(nexusCard as HTMLElement).getByTestId("company-portfolio-id").closest("a")).toBeNull();
-    expect(within(nexusCard as HTMLElement).getByTestId("company-portfolio-link")).toHaveAttribute("href", companyPortfolioLink);
-    expect(within(nexusCard as HTMLElement).getByTestId("nexusos-live-application")).toHaveAttribute("href", "https://nexuops.com");
-    expect(within(nexusCard as HTMLElement).getByTestId("nexusos-open-live")).toHaveAttribute("href", "https://nexuops.com");
-    expect(within(nexusCard as HTMLElement).getByTestId("nexusos-open-live")).toHaveAttribute("target", "_blank");
-    expect(nexusGithub).toBe("https://github.com/waley7337/NexusOS");
-    expect(within(nexusCard as HTMLElement).getByRole("link", { name: "GitHub" })).toHaveAttribute("href", nexusGithub);
-    expect(within(nexusCard as HTMLElement).getByRole("link", { name: "GitHub" })).toHaveAttribute("target", "_blank");
-    expect(within(nexusCard as HTMLElement).getByTestId("nexusos-demo-email")).toHaveTextContent("waleyelnagdi7@gmail.com");
-    expect(within(nexusCard as HTMLElement).getByTestId("nexusos-demo-password")).toHaveTextContent("COMPANYcomp170106@");
-    expect(nexusCard).not.toHaveTextContent("nagdi9697@gmail.com");
-    expect(nexusCard).not.toHaveTextContent("COMPcomp170106@");
-    expect(nexusCard).not.toHaveTextContent("/login");
-
-    expect(within(ghostCard as HTMLElement).getByRole("heading", { name: "Ghost Protocol — Company Demo Access" })).toBeInTheDocument();
-    expect(ghostCard).toHaveTextContent(ghost!.summary.en);
-    expect(within(ghostCard as HTMLElement).getByTestId("ghost-live-application")).toHaveAttribute(
-      "href",
-      "https://ghost-protocol-pi.vercel.app",
-    );
-    expect(within(ghostCard as HTMLElement).getByRole("link", { name: "Open Ghost Protocol Demo" })).toHaveAttribute(
-      "href",
-      "https://ghost-protocol-pi.vercel.app",
-    );
-    expect(within(ghostCard as HTMLElement).getByRole("link", { name: "GitHub" })).toHaveAttribute(
-      "href",
-      "https://github.com/waley7337/Ghost-Protocol",
-    );
-    expect(within(ghostCard as HTMLElement).getByTestId("ghost-demo-email")).toHaveTextContent("nagdi9697@gmail.com");
-    expect(within(ghostCard as HTMLElement).getByTestId("ghost-demo-password")).toHaveTextContent("COMPcomp170106@");
-    expect(ghostCard).not.toHaveTextContent("waleyelnagdi7@gmail.com");
-    expect(ghostCard).not.toHaveTextContent("COMPANYcomp170106@");
-    expect(ghostCard).not.toHaveTextContent("nexuops.com");
-    expect(demos).not.toHaveTextContent("Pentest Report Generator");
-
-    expect(screen.getAllByTestId("demo-access-footer")).toHaveLength(1);
-    expect(screen.getByTestId("demo-access-footer")).toHaveTextContent(DEMO_ACCESS_NOTE);
-    expect(container.textContent).not.toMatch(/not published|provided separately|must be requested|No demo account/i);
-    expect(container.textContent).not.toMatch(/nexusos\.com|sk-|api[_-]?key|ghp_|AKIA/i);
-    expect(container.querySelectorAll('input[type="password"], textarea')).toHaveLength(0);
-
-    for (const anchor of container.querySelectorAll<HTMLAnchorElement>("a")) {
-      expect(anchor.getAttribute("href") ?? "").not.toMatch(/el-nagdi-s-portfolio/i);
-    }
-    const loginLinks = [...container.querySelectorAll<HTMLAnchorElement>('a[href="https://nexuops.com/login"]')];
-    const liveLinks = [...container.querySelectorAll<HTMLAnchorElement>('a[href="https://nexuops.com"]')];
-    expect(loginLinks.length).toBeGreaterThanOrEqual(3);
-    expect(liveLinks.map((anchor) => anchor.getAttribute("data-testid"))).toEqual([
-      "nexusos-live-application-overview",
-      "nexusos-open-live-overview",
-      "nexusos-live-application",
-      "nexusos-open-live",
-    ]);
-    const nexusOverview = screen.getByRole("region", { name: "NexusOS" });
-    expect(within(nexusOverview).getByTestId("nexusos-demo-email-overview")).toHaveTextContent(nexusDemoAccount.email);
-    expect(within(nexusOverview).getByTestId("nexusos-demo-password-overview")).toHaveTextContent(nexusDemoAccount.password);
-    const ghostOverview = screen.getByRole("region", { name: "Ghost Protocol" });
-    expect(within(ghostOverview).getByTestId("ghost-demo-email-overview")).toHaveTextContent(ghostDemoAccount.email);
-    expect(within(ghostOverview).getByTestId("ghost-demo-password-overview")).toHaveTextContent(ghostDemoAccount.password);
-
-    const nexusEmail = within(nexusCard as HTMLElement).getByRole("button", { name: "Copy Email for NexusOS" });
-    const nexusPassword = within(nexusCard as HTMLElement).getByRole("button", { name: "Copy Password for NexusOS" });
-    const ghostEmail = within(ghostCard as HTMLElement).getByRole("button", { name: "Copy Email for Ghost Protocol" });
-    const ghostPassword = within(ghostCard as HTMLElement).getByRole("button", { name: "Copy Password for Ghost Protocol" });
-    for (const button of [nexusEmail, nexusPassword, ghostEmail, ghostPassword]) {
-      expect(button.tagName).toBe("BUTTON");
-      expect(button).not.toBeDisabled();
-    }
-
-    nexusEmail.focus();
-    expect(nexusEmail).toHaveFocus();
-    nexusEmail.click();
-    await waitFor(() => expect(within(nexusCard as HTMLElement).getByTestId("nexusos-copy-email-status")).toHaveTextContent("Copied"));
-    expect(writeText).toHaveBeenCalledWith("waleyelnagdi7@gmail.com");
-
-    ghostPassword.click();
-    await waitFor(() => expect(within(ghostCard as HTMLElement).getByTestId("ghost-copy-password-status")).toHaveTextContent("Copied"));
-    expect(writeText).toHaveBeenLastCalledWith("COMPcomp170106@");
-
-    writeText.mockRejectedValueOnce(new Error("denied"));
-    const exec = vi.fn().mockReturnValue(false);
-    document.execCommand = exec;
-    nexusPassword.click();
-    await waitFor(() =>
-      expect(within(nexusCard as HTMLElement).getByTestId("nexusos-copy-password-status")).toHaveTextContent("Copy failed"),
-    );
-    expect(exec).toHaveBeenCalled();
+  it("hides every direct contact channel in the Upwork view", () => {
+    window.sessionStorage.clear();
+    window.history.replaceState(null, "", "/?view=upwork#contact");
+    const { container } = render(<App />);
+    expect(screen.getByTestId("upwork-contact")).toBeInTheDocument();
+    expect(container.querySelector('a[href^="mailto:"], a[href^="tel:"]')).toBeNull();
+    expect(container.textContent).not.toContain(profile.email);
+    expect(container.textContent).not.toContain(profile.phone);
+    expect(screen.getAllByRole("link", { name: "Message me on Upwork" })[0]).toHaveAttribute("href", "#contact");
+    cleanup();
+    window.history.replaceState(null, "", "/?view=full#contact");
+    const full = render(<App />);
+    expect(full.container.querySelector(`a[href^="mailto:${profile.email}"]`)).not.toBeNull();
+    window.sessionStorage.clear();
+    window.history.replaceState(null, "", "/");
   });
 
   it("keeps nav tabs in the same order as the page sections", () => {
     window.history.replaceState(null, "", "/#overview");
     render(<App />);
     const ids = [...document.querySelectorAll("main section")].map((section) => section.id);
-    const navIds = SECTIONS.map((section) => section.id);
-    // The objective block is rendered inside the overview, between the explore
-    // button and the transparency note, so its section follows overview in the DOM.
-    expect(ids).toEqual(["overview", "objective", ...navIds.filter((id) => id !== "overview" && id !== "objective")]);
+    expect(ids).toEqual(SECTIONS.map((section) => section.id));
     const hrefs = (nav: Element) => [...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"));
     const expected = SECTIONS.map((section) => `#${section.id}`);
     expect(hrefs(document.querySelector("aside nav") as Element)).toEqual(expected);
     expect(hrefs(document.querySelector("nav.portfolio-nav-scroll") as Element)).toEqual(expected);
-    expect(ids[0]).toBe("overview");
-    expect(ids[1]).toBe("objective");
-    const objectiveEl = document.getElementById("objective") as HTMLElement;
-    const explore = screen.getByRole("link", { name: "Explore NexusOS" });
-    const note = screen.getByText("TRANSPARENCY NOTE");
-    expect(document.querySelectorAll("#objective")).toHaveLength(1);
-    expect(document.getElementById("overview")?.contains(objectiveEl)).toBe(true);
-    expect(explore.compareDocumentPosition(objectiveEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(objectiveEl.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    const objective = screen.getByRole("region", { name: "Engineering objective" });
-    for (const paragraph of objectiveParagraphs.en) {
-      expect(objective).toHaveTextContent(paragraph);
-    }
-    expect([...document.querySelectorAll("aside nav a")][0]).toHaveTextContent("Engineering objective");
-    expect([...document.querySelectorAll("nav.portfolio-nav-scroll a")][0]).toHaveTextContent("Engineering objective");
-    expect(ids.at(-1)).toBe("contact");
-    expect(ids.indexOf("cv")).toBeLessThan(ids.indexOf("nexusos"));
-    expect(ids.indexOf("education")).toBeLessThan(ids.indexOf("nexusos"));
-    expect(ids.indexOf("projects")).toBeLessThan(ids.indexOf("demos"));
-    expect(ids.indexOf("demos")).toBeLessThan(ids.indexOf("contact"));
-    expect(ids.indexOf("overview")).toBeLessThan(ids.indexOf("transparency"));
-    expect(ids.indexOf("transparency")).toBeLessThan(ids.indexOf("cv"));
-    const projectIds = [
-      "nexusos",
-      "workflow",
-      "architecture",
-      "nexusos-library",
-      "ghost-protocol",
-      "ghost-protocol-workflow",
-      "ghost-protocol-architecture",
-      "ghost-protocol-library",
-    ];
-    expect(ids.slice(ids.indexOf("nexusos"), ids.indexOf("nexusos") + projectIds.length)).toEqual(projectIds);
-    expect(ids.indexOf("ghost-protocol-library")).toBeLessThan(ids.indexOf("projects"));
     const labels = [...document.querySelectorAll("aside nav a")].map((link) => link.textContent);
-    const eight = [
-      "NexusOS",
-      "NexusOS Workflow",
-      "NexusOS Architecture",
-      "NexusOS Library",
-      "Ghost Protocol",
-      "Ghost Protocol Workflow",
-      "Ghost Protocol Architecture",
-      "Ghost Protocol Library",
-    ];
-    expect(labels.slice(labels.indexOf("NexusOS"), labels.indexOf("NexusOS") + eight.length)).toEqual(eight);
-    expect(labels.filter((label) => label === "NexusOS")).toEqual(["NexusOS"]);
-    const groups = [...document.querySelectorAll("[data-nav-group]")].map((node) => ({
-      tag: node.tagName,
-      text: node.textContent,
-    }));
+    expect(labels.slice(labels.indexOf("DispoMonster"), labels.indexOf("DispoMonster") + PROJECT_TAB_LABELS.length)).toEqual([
+      ...PROJECT_TAB_LABELS,
+    ]);
+    expect(ids.indexOf("ghost-protocol-library")).toBeLessThan(ids.indexOf("projects"));
+    expect(ids.at(-1)).toBe("contact");
+    const groups = [...document.querySelectorAll("[data-nav-group]")].map((node) => ({ tag: node.tagName, text: node.textContent }));
     expect(groups).toEqual([
+      { tag: "P", text: "DispoMonster" },
       { tag: "P", text: "NexusOS" },
       { tag: "P", text: "Ghost Protocol" },
+      { tag: "P", text: "DispoMonster" },
       { tag: "P", text: "NexusOS" },
       { tag: "P", text: "Ghost Protocol" },
     ]);
     expect(document.querySelector("[data-nav-group] button, [data-nav-group] a")).toBeNull();
   });
 
-  it("shows Ghost Protocol with the same carousel and documentation cards", () => {
+  it("embeds captioned walkthroughs with localized chapters in the public project overviews", () => {
+    window.history.replaceState(null, "", "/#nexusos");
+    render(<App />);
+    for (const [name, slug] of [["NexusOS", "nexusos"], ["Ghost Protocol", "ghost-protocol"]] as const) {
+      // ByRole matches a string name against the full accessible name (exact by
+      // default; `exact` is not a ByRole option), so "NexusOS" never matches
+      // "NexusOS Workflow".
+      const section = screen.getByRole("region", { name });
+      const video = section.querySelector("video")!;
+      expect(video).toHaveAttribute("controls");
+      expect(video).toHaveAttribute("poster", `/videos/${slug}/poster.jpg`);
+      expect(video.querySelector("source")).toHaveAttribute("src", `/videos/${slug}/walkthrough.mp4`);
+      const captions = [...video.querySelectorAll('track[kind="captions"]')] as HTMLTrackElement[];
+      expect(captions.map((track) => track.srclang)).toEqual(["en", "de", "fr"]);
+      expect(video.querySelector('track[kind="chapters"]')).toHaveAttribute("src", `/videos/${slug}/chapters.en.vtt`);
+      for (const file of ["walkthrough.mp4", "poster.jpg", "en.vtt", "de.vtt", "fr.vtt", "chapters.en.vtt", "chapters.de.vtt", "chapters.fr.vtt"]) {
+        expect(existsSync(path.join(process.cwd(), "public/videos", slug, file)), `${slug}/${file}`).toBe(true);
+      }
+      const chapters = walkthroughs[slug].chapters;
+      const list = within(section).getByRole("navigation", { name: /Chapters/ });
+      const buttons = within(list).getAllByRole("button");
+      expect(buttons).toHaveLength(chapters.length);
+      expect(buttons[0]).toHaveTextContent(chapters[0].title.en);
+      fireEvent.click(buttons[1]);
+      expect(video.currentTime).toBeCloseTo(chapters[1].start, 1);
+    }
+  });
+
+  it("shows Ghost Protocol screenshots and documentation cards", () => {
     window.history.replaceState(null, "", "/#ghost-protocol");
     render(<App />);
     const region = screen.getByRole("region", { name: "Ghost Protocol" });
@@ -400,7 +314,18 @@ describe("App", () => {
     for (const title of ["Operations", "Mission lab", "Ranks"]) {
       expect(within(region).queryByRole("button", { name: `Inspect ${title}` })).not.toBeInTheDocument();
     }
-    expect(within(region).queryByRole("button", { name: "Boot sequence" })).not.toBeInTheDocument();
+    expect(within(region).getByRole("button", { name: "Boot sequence" })).toBeInTheDocument();
+    for (const project of ["NexusOS", "Ghost Protocol"]) {
+      const overview = screen.getByRole("region", { name: project });
+      const name = `${project} live sign-in`;
+      fireEvent.click(within(overview).getByRole("button", { name }));
+      const preview = screen.getByRole("dialog", { name });
+      expect(within(preview).getByRole("img", { name })).toBeInTheDocument();
+      expect(within(preview).getByRole("link", { name: "Open in Full Resolution" })).toHaveAttribute(
+        "href", expect.stringMatching(/live-sign-in\.jpg$/),
+      );
+      fireEvent.click(within(preview).getByRole("button", { name: "Close gallery" }));
+    }
     expect(region.querySelector('[data-layout="horizontal"]')).not.toBeNull();
     const library = screen.getByRole("region", { name: "Ghost Protocol Library" });
     fireEvent.click(within(library).getByRole("button", { name: /Interface/ }));
@@ -410,87 +335,42 @@ describe("App", () => {
       expect(within(region).getByRole("link", { name: `Open ${entry.title.en}` })).toHaveAttribute("href", entry.href);
     }
     expect(region).not.toHaveTextContent("waleyelnagdi7@gmail.com");
-    expect(region).not.toHaveTextContent("COMPANYcomp170106@");
   });
 
-  it("places the supplied transparency note before the overview cards and keeps the English detail unpublished", () => {
-    window.history.replaceState(null, "", "/#overview");
+  it("states the current position and separates own contribution from team work in About", () => {
+    window.history.replaceState(null, "", "/#transparency");
     render(<App />);
-    const overview = screen.getByRole("region", { name: "Overview" });
-    const note = within(overview).getByText(transparencyOpening.en.body, { exact: false });
-    const label = within(overview).getByText(transparencyOpening.en.label);
-    expect(label).toHaveClass("text-foreground");
-    expect(note.textContent).not.toMatch(/[[\]]/);
-    expect(within(overview).getByText("Architecture")).toBeInTheDocument();
-    expect(within(overview).getByText("System architecture")).toBeInTheDocument();
-    expect(overview).not.toHaveTextContent("Architecture layers");
-    expect(within(overview).getByText("7")).toBeInTheDocument();
-    expect(within(overview).getByText("~110")).toBeInTheDocument();
-    const figures = within(overview).getByText("NexusOS figures, from the project documentation");
-    expect(note.compareDocumentPosition(figures) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(overview).not.toHaveTextContent(transparencyOpening.de.body);
-
-    const tab = screen.getByRole("region", { name: transparencyTitle.en });
-    expect(within(tab).getByRole("heading", { level: 3, name: verificationWorkflow.en.title })).toBeInTheDocument();
-    for (const paragraph of verificationWorkflow.en.paragraphs) {
-      expect(tab).toHaveTextContent(paragraph);
-    }
-    expect(tab).not.toHaveTextContent(transparencyDetail.de[0].paragraphs[0]);
-    for (const part of transparencyDetail.en) {
-      expect(within(tab).getByRole("heading", { level: 3, name: part.heading })).toBeInTheDocument();
-    }
-    expect(tab).toHaveTextContent(transparencyWorkflowLink.en);
+    const tab = screen.getByRole("region", { name: "About" });
+    expect(within(tab).getByTestId("about-position")).toHaveTextContent("Backend & Systems Engineer · Applify GmbH · Austria");
+    expect(tab).toHaveTextContent(about.positionBody.en);
+    expect(tab).toHaveTextContent(about.teamBody.en);
+    expect(tab).toHaveTextContent(about.tools.en);
+    for (const step of about.method) expect(tab).toHaveTextContent(step.en);
     expect(document.documentElement).toHaveAttribute("lang", "en");
   });
 
-  it("switches the opening note and the transparency tab to the supplied German text", () => {
+  it("switches positioning, case studies and navigation to German", () => {
     window.history.replaceState(null, "", "/#overview");
     render(<App />);
     fireEvent.click(screen.getAllByRole("button", { name: "Deutsch" })[0]);
-
     const overviewDe = screen.getByRole("region", { name: "Überblick" });
-    expect(overviewDe).toHaveTextContent(transparencyOpening.de.label);
-    expect(overviewDe).toHaveTextContent(transparencyOpening.de.body);
-    expect(within(overviewDe).getByText(transparencyOpening.de.label)).toHaveClass("text-foreground");
-    expect(overviewDe).not.toHaveTextContent(transparencyOpening.en.body);
-    expect(within(overviewDe).getByText("Architektur")).toBeInTheDocument();
-    expect(within(overviewDe).getByText("System-Architektur")).toBeInTheDocument();
-    expect(overviewDe).not.toHaveTextContent("Architekturschichten");
-    const tab = screen.getByRole("region", { name: transparencyTitle.de });
-    expect(tab).not.toHaveTextContent(verificationWorkflow.en.paragraphs[0]);
-    expect(within(tab).getByRole("heading", { level: 3, name: verificationWorkflow.de.title })).toBeInTheDocument();
-    for (const paragraph of verificationWorkflow.de.paragraphs) {
-      expect(tab).toHaveTextContent(paragraph);
-    }
-    expect(tab).toHaveTextContent(transparencyWorkflowLink.de);
-    expect(tab).not.toHaveTextContent(transparencyDetail.en[0].heading);
-    for (const part of transparencyDetail.de) {
-      expect(within(tab).getByRole("heading", { level: 3, name: part.heading })).toBeInTheDocument();
-      for (const paragraph of part.paragraphs) {
-        expect(tab).toHaveTextContent(paragraph);
-      }
-    }
-    expect(screen.getAllByRole("link", { name: transparencyTitle.de }).length).toBeGreaterThanOrEqual(1);
-    expect(screen.queryByRole("link", { name: transparencyTitle.en })).not.toBeInTheDocument();
-    for (const label of [
-      "NexusOS-Arbeitsablauf",
-      "NexusOS-Architektur",
-      "NexusOS-Bibliothek",
-      "Ghost-Protocol-Arbeitsablauf",
-      "Ghost-Protocol-Architektur",
-      "Ghost-Protocol-Bibliothek",
-    ]) {
+    expect(overviewDe).toHaveTextContent(hero.eyebrow.de);
+    expect(overviewDe).toHaveTextContent(hero.headline.de);
+    expect(overviewDe).not.toHaveTextContent(hero.headline.en);
+    expect(screen.getByRole("region", { name: "Leistungen" })).toHaveTextContent(services[0].outcome.de);
+    expect(screen.getByRole("region", { name: "DispoMonster-Engineering" })).toHaveTextContent(engineering.areas[3].decision.de);
+    expect(screen.getByRole("region", { name: "Über mich" })).toHaveTextContent(about.positionBody.de);
+    for (const label of ["DispoMonster-Architektur", "NexusOS-Arbeitsablauf", "Ghost-Protocol-Bibliothek"]) {
       expect(screen.getAllByRole("link", { name: label }).length).toBeGreaterThanOrEqual(1);
     }
     expect(screen.queryByRole("link", { name: "NexusOS Workflow" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Ghost Protocol Workflow" })).not.toBeInTheDocument();
     expect(document.documentElement).toHaveAttribute("lang", "de");
     expect(window.localStorage.getItem("nexusos-portfolio:language")).toBe("de");
 
     cleanup();
     window.history.replaceState(null, "", "/#transparency");
     render(<App />);
-    expect(screen.getByRole("region", { name: transparencyTitle.de })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Über mich" })).toBeInTheDocument();
     expect(document.documentElement).toHaveAttribute("lang", "de");
   });
 
@@ -576,7 +456,7 @@ describe("App", () => {
     }
     for (const img of ghostLib.querySelectorAll("img")) {
       const src = img.getAttribute("src") ?? "";
-      expect(src).toContain("/images/ghost-protocol/");
+      expect(src).toMatch(/\/(images|documents)\/ghost-protocol\//);
       expect(src).not.toContain("/images/screenshots/");
       expect(src).not.toContain("/images/architecture/");
     }
@@ -585,9 +465,8 @@ describe("App", () => {
     fireEvent.click(within(nexusLib).getByRole("button", { name: "Back to library" }));
     const caseStudy = within(nexusLib).getByTestId("nexus-case-study");
     expect(within(caseStudy).getByRole("button", { name: "NexusOS — Engineering Case Study" })).toBeInTheDocument();
-    expect(within(caseStudy).getByRole("button", { name: "NexusOS — Project Summary (redacted copy)" })).toBeInTheDocument();
-    expect(within(caseStudy).getByRole("button", { name: "Software Developer Portfolio 2026 (redacted copy)" })).toBeInTheDocument();
-    expect(within(caseStudy).queryByRole("button", { name: /Portfolio Summary/ })).not.toBeInTheDocument();
+    expect(within(caseStudy).queryByRole("button", { name: "NexusOS — Project Summary (redacted copy)" })).not.toBeInTheDocument();
+    expect(within(caseStudy).getByRole("button", { name: "NexusOS — Portfolio Summary" })).toBeInTheDocument();
     expect(within(nexusLib).queryByRole("button", { name: "Boot sequence" })).not.toBeInTheDocument();
     fireEvent.click(within(ghostLib).getByRole("button", { name: /Workflow/ }));
     expect(within(ghostLib).getByRole("button", { name: "Development Roadmap" })).toBeInTheDocument();

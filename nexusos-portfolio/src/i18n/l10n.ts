@@ -17,8 +17,17 @@ function assertFilled(language: PortfolioLanguage, value: string) {
  * Build a three-language string. Empty copy throws at load time.
  * There is no English fallback: each language is stored on its own.
  */
+/**
+ * French typography: a narrow no-break space before ; ? ! and a no-break space
+ * before : so the mark never wraps onto its own line. URLs and times have no
+ * space before the colon and are left untouched.
+ */
+export function frenchSpacing(text: string): string {
+  return text.replace(/ ([;?!])/g, "\u202f$1").replace(/ :/g, "\u00a0:");
+}
+
 export function l10n(en: string, de: string, fr: string): L10n<string> {
-  const value: L10n<string> = { en, de, fr };
+  const value: L10n<string> = { en, de, fr: frenchSpacing(fr) };
   for (const language of PORTFOLIO_LANGUAGES) assertFilled(language, value[language]);
   catalog.push(value);
   return value;
@@ -29,8 +38,9 @@ export function l10nList(en: readonly string[], de: readonly string[], fr: reado
   if (en.length !== de.length || de.length !== fr.length) {
     throw new Error("Translation lists differ in length");
   }
-  en.forEach((item, index) => l10n(item, de[index] ?? "", fr[index] ?? ""));
-  return { en, de, fr };
+  const spaced = fr.map(frenchSpacing);
+  en.forEach((item, index) => l10n(item, de[index] ?? "", spaced[index] ?? ""));
+  return { en, de, fr: spaced };
 }
 
 /**

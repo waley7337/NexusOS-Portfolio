@@ -70,9 +70,9 @@ export const ghostDocs: GhostDoc[] = [
 ];
 
 export const ghostScreenshotNote = l10n(
-  "Captured from the deployed web client at ghost-protocol-pi.vercel.app. Click a panel to inspect it.",
-  "Aufgenommen vom bereitgestellten Webclient unter ghost-protocol-pi.vercel.app. Ein Panel anklicken, um es anzusehen.",
-  "Capturé depuis le client web déployé sur ghost-protocol-pi.vercel.app. Cliquez sur un panneau pour l'examiner.",
+  "The sign-in screen is from the live web app. The boot and rank screens show an earlier app session.",
+  "Die Anmeldung stammt aus der Live-Webanwendung. Start und Rangübersicht zeigen eine frühere Sitzung.",
+  "L’écran de connexion vient de l’application web en ligne. Le démarrage et les rangs proviennent d’une session antérieure.",
 );
 
 /**

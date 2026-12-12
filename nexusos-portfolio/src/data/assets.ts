@@ -1,5 +1,5 @@
 /**
- * Asset registry — the single list the library, CV and education sections
+ * Asset registry — the single list the library sections
  * read from. Adding material is: drop the file under public/, add one entry.
  *
  * status
@@ -47,12 +47,6 @@ export interface Folder {
 
 const metaSame = (text: string) => l10n(text, text, text);
 
-export const DEGREE_PRIVACY_NOTICE = l10n(
-  "Privacy notice: This original degree certificate contains personal information, including date and place of birth, a diploma number, and signatures. Opening or downloading it will reveal these details.",
-  "Hinweis zum Datenschutz: Diese originale Diplomurkunde enthält personenbezogene Angaben, darunter Geburtsdatum und Geburtsort, eine Diplomnummer und Unterschriften. Beim Öffnen oder Herunterladen werden diese Angaben sichtbar.",
-  "Avis de confidentialité : ce diplôme original contient des informations personnelles, dont la date et le lieu de naissance, un numéro de diplôme et des signatures. L'ouvrir ou le télécharger révèle ces informations.",
-);
-
 const REDACTED_NOTE = l10n(
   "Redacted copy. Date of birth and age are removed from the page and the text layer; links to the private NexusOS repository are replaced with the public GitHub profile. The original document is unchanged and not published.",
   "Geschwärzte Fassung. Geburtsdatum und Alter sind auf der Seite und in der Textebene entfernt; Links zum privaten NexusOS-Repository sind durch das öffentliche GitHub-Profil ersetzt. Das Originaldokument ist unverändert und nicht veröffentlicht.",
@@ -60,45 +54,22 @@ const REDACTED_NOTE = l10n(
 );
 
 const REDACTED_LABEL = l10n("Redacted copy", "Geschwärzte Fassung", "Copie expurgée");
-const ORIGINAL_LABEL = l10n("Original, unmodified", "Original, unverändert", "Original, non modifié");
 
 export const cv: Asset = {
   id: "cv-de",
   title: l10n("Lebenslauf — Waley El-Nagdi", "Lebenslauf — Waley El-Nagdi", "Lebenslauf — Waley El-Nagdi"),
   description: l10n(
-    "Junior Software Developer • Applikationsentwicklung (AQUA). One page, German.",
-    "Junior Software Developer • Applikationsentwicklung (AQUA). Eine Seite, Deutsch.",
-    "Junior Software Developer • Applikationsentwicklung (AQUA). Une page, allemand.",
+    "Backend development, API integrations, and release validation. One page, German.",
+    "Backend-Entwicklung, API-Integrationen und Release-Prüfung. Eine Seite, Deutsch.",
+    "Développement backend, intégrations d’API et validation des mises en production. Une page, allemand.",
   ),
   kind: "pdf",
-  status: "published",
+  // Withdrawn from the public site: the CV includes educational background,
+  // which the owner asked not to publish. Available on request.
+  status: "withheld",
   src: "/documents/cv/waley-el-nagdi-cv-de.pdf",
   preview: "/documents/cv/waley-el-nagdi-cv-de.preview.webp",
-  meta: l10n("PDF · 1 page · 45 KB · DE", "PDF · 1 Seite · 45 KB · DE", "PDF · 1 page · 45 KB · DE"),
-};
-
-export const degree: Asset = {
-  id: "licence-strasbourg",
-  title: l10n(
-    "Licence — Université de Strasbourg (2020)",
-    "Licence — Université de Strasbourg (2020)",
-    "Licence — Université de Strasbourg (2020)",
-  ),
-  description: l10n(
-    "Licence mention Langues, littératures étrangères et régionales — Département d'études anglophones, mention bien.",
-    "Licence mention Langues, littératures étrangères et régionales — Département d'études anglophones, mention bien.",
-    "Licence mention Langues, littératures étrangères et régionales — Département d'études anglophones, mention bien.",
-  ),
-  kind: "pdf",
-  status: "published",
-  src: "/documents/education/licence-etudes-anglophones-strasbourg-2020.pdf",
-  meta: l10n(
-    "PDF · 1 page · 361 KB · scanned diploma · FR",
-    "PDF · 1 Seite · 361 KB · gescanntes Diplom · FR",
-    "PDF · 1 page · 361 KB · diplôme numérisé · FR",
-  ),
-  notice: DEGREE_PRIVACY_NOTICE,
-  label: ORIGINAL_LABEL,
+  meta: l10n("PDF · 1 page · DE", "PDF · 1 Seite · DE", "PDF · 1 page · DE"),
 };
 
 export const caseStudy: Asset = {
@@ -118,9 +89,9 @@ export const caseStudy: Asset = {
   src: "/documents/technical-documentation/nexusos-case-study.pdf",
   preview: "/documents/technical-documentation/nexusos-case-study.preview.webp",
   meta: l10n(
-    "PDF · 3 pages · 202 KB · outdated relative to main @ 1974025 (2026-10-18)",
-    "PDF · 3 Seiten · 202 KB · veraltet gegenüber main @ 1974025 (2026-10-18)",
-    "PDF · 3 pages · 202 KB · obsolète par rapport à main @ 1974025 (2026-10-18)",
+    "PDF · 3 pages · outdated relative to main @ 1974025 (2026-10-18)",
+    "PDF · 3 Seiten · veraltet gegenüber main @ 1974025 (2026-10-18)",
+    "PDF · 3 pages · obsolète par rapport à main @ 1974025 (2026-10-18)",
   ),
 };
 
@@ -136,7 +107,7 @@ export const portfolioSummary: Asset = {
   status: "published",
   src: "/documents/project-summaries/nexusos-portfolio-summary.pdf",
   preview: "/documents/project-summaries/nexusos-portfolio-summary.preview.webp",
-  meta: l10n("PDF · 2 pages · 120 KB", "PDF · 2 Seiten · 120 KB", "PDF · 2 pages · 120 KB"),
+  meta: l10n("PDF · 2 pages", "PDF · 2 Seiten", "PDF · 2 pages"),
 };
 
 export const implementationStatus: Asset = {
@@ -155,28 +126,7 @@ export const implementationStatus: Asset = {
   status: "published",
   src: "/documents/project-summaries/nexusos-implementation-status.pdf",
   preview: "/documents/project-summaries/nexusos-implementation-status.preview.webp",
-  meta: l10n("PDF · 3 pages · 382 KB", "PDF · 3 Seiten · 382 KB", "PDF · 3 pages · 382 KB"),
-};
-
-export const portfolio2026Redacted: Asset = {
-  id: "portfolio-2026-redacted",
-  title: l10n(
-    "Software Developer Portfolio 2026 (redacted copy)",
-    "Software-Developer-Portfolio 2026 (geschwärzte Fassung)",
-    "Portfolio développeur logiciel 2026 (copie expurgée)",
-  ),
-  description: l10n(
-    "The ten-page AQUA / LAP application portfolio: approach, workflow, NexusOS architecture, security, skills and the AQUA pathway.",
-    "Das zehnseitige Bewerbungsportfolio für AQUA / LAP: Ansatz, Arbeitsablauf, NexusOS-Architektur, Sicherheit, Fähigkeiten und der AQUA-Weg.",
-    "Le portfolio de candidature AQUA / LAP de dix pages : démarche, processus, architecture NexusOS, sécurité, compétences et le parcours AQUA.",
-  ),
-  kind: "pdf",
-  status: "published",
-  src: "/documents/project-summaries/waley-el-nagdi-portfolio-2026-redacted.pdf",
-  preview: "/documents/project-summaries/waley-el-nagdi-portfolio-2026-redacted.preview.webp",
-  meta: l10n("PDF · 10 pages · 3.9 MB", "PDF · 10 Seiten · 3,9 MB", "PDF · 10 pages · 3,9 Mo"),
-  note: REDACTED_NOTE,
-  label: REDACTED_LABEL,
+  meta: l10n("PDF · 3 pages", "PDF · 3 Seiten", "PDF · 3 pages"),
 };
 
 export const projectSummaryRedacted: Asset = {
@@ -187,15 +137,17 @@ export const projectSummaryRedacted: Asset = {
     "NexusOS — Synthèse de projet (copie expurgée)",
   ),
   description: l10n(
-    "Four-page project summary: overview, role, development highlights, technology and status as of that version.",
-    "Vierseitige Projektzusammenfassung: Überblick, Rolle, Entwicklungsschwerpunkte, Technologie und Stand dieser Fassung.",
-    "Synthèse de projet de quatre pages : vue d'ensemble, rôle, points de développement, technologie et état de cette version.",
+    "Three-page project summary: overview, role, development highlights, technology and status as of that version.",
+    "Dreiseitige Projektzusammenfassung: Überblick, Rolle, Entwicklungsschwerpunkte, Technologie und Stand dieser Fassung.",
+    "Synthèse de projet de trois pages : vue d'ensemble, rôle, points de développement, technologie et état de cette version.",
   ),
   kind: "pdf",
-  status: "published",
+  // Withdrawn: the document's header describes the owner as a "Software Developer"
+  // and "Self-taught", which conflicts with the current positioning. Kept off the site.
+  status: "withheld",
   src: "/documents/project-summaries/nexusos-project-summary-redacted.pdf",
   preview: "/documents/project-summaries/nexusos-project-summary-redacted.preview.webp",
-  meta: l10n("PDF · 4 pages · 185 KB", "PDF · 4 Seiten · 185 KB", "PDF · 4 pages · 185 KB"),
+  meta: l10n("PDF · 3 pages", "PDF · 3 Seiten", "PDF · 3 pages"),
   note: REDACTED_NOTE,
   label: REDACTED_LABEL,
 };
@@ -409,10 +361,41 @@ export const currentDesignShots: Asset[] = [
   ),
 ];
 
-/** The four shown inline in the NexusOS section; the library folder holds all of them. */
-export const interfaceShots = currentDesignShots.slice(0, 4);
+const nexusLiveSignIn: Asset = {
+  id: "nexusos-live-sign-in",
+  title: l10n("NexusOS live sign-in", "NexusOS Live-Anmeldung", "Connexion NexusOS en ligne"),
+  description: l10n(
+    "Public NexusOS sign-in screen with empty company, email, and password fields.",
+    "Öffentliche NexusOS-Anmeldung mit leeren Feldern für Unternehmen, E-Mail und Passwort.",
+    "Écran de connexion public de NexusOS avec les champs entreprise, e-mail et mot de passe vides.",
+  ),
+  kind: "image",
+  status: "published",
+  src: "/images/screenshots/current-design/nexusos-live-sign-in.jpg",
+  meta: metaSame("JPEG · 1280×720"),
+};
+
+export const interfaceShots = [
+  ...currentDesignShots.slice(0, 2),
+  nexusLiveSignIn,
+  ...currentDesignShots.slice(3, 4),
+];
 
 const GHOST = "ghost-protocol";
+const ghostLiveSignIn: Asset = {
+  id: "ghost-protocol-live-sign-in",
+  title: l10n("Ghost Protocol live sign-in", "Ghost Protocol Live-Anmeldung", "Connexion Ghost Protocol en ligne"),
+  description: l10n(
+    "Public Ghost Protocol sign-in screen with Google and email options.",
+    "Öffentliche Ghost Protocol-Anmeldung mit Google- und E-Mail-Option.",
+    "Écran de connexion public de Ghost Protocol avec les options Google et e-mail.",
+  ),
+  kind: "image",
+  status: "published",
+  src: "/images/ghost-protocol/ghost-protocol-live-sign-in.jpg",
+  meta: metaSame("JPEG · 1277×718"),
+};
+
 const liveClientMeta = l10n(
   "PNG · 1412×799 · live web client",
   "PNG · 1412×799 · Live-Webclient",
@@ -643,9 +626,14 @@ export const ghostProtocolWorkflow: Asset[] = [
 ];
 
 /** Case-study documents shown as individual previews, not inside a folder. */
-export const nexusCaseStudyPreviews: Asset[] = [caseStudy, projectSummaryRedacted, portfolio2026Redacted];
+export const ghostInterfaceShots = [
+  ghostLiveSignIn,
+  ...ghostProtocolTour.filter((asset) => asset.id === "gp-05-operative-ranks" || asset.id === "gp-01-boot-sequence"),
+];
 
-/** NexusOS library folders. Only categories that have files. No case-study trio. */
+export const nexusCaseStudyPreviews: Asset[] = [caseStudy, portfolioSummary];
+
+/** NexusOS library folders. Only categories that have files.  */
 export const nexusLibraryFolders: Folder[] = [
   {
     id: "architecture-system-design",
@@ -673,12 +661,12 @@ export const nexusLibraryFolders: Folder[] = [
     id: "system-interface",
     label: l10n("System & interface", "System und Oberfläche", "Système et interface"),
     description: l10n(
-      "Current-design screenshots of the running NexusOS application, including the shell, sign-in and the design system.",
-      "Screenshots des aktuellen Designs der laufenden NexusOS-Anwendung, einschließlich Shell, Anmeldung und Designsystem.",
-      "Captures du design actuel de l'application NexusOS en cours d'exécution, y compris le shell, la connexion et le design system.",
+      "Live sign-in and demo captures of the NexusOS workspace and design system.",
+      "Live-Anmeldung und Demoaufnahmen des NexusOS-Arbeitsbereichs und Designsystems.",
+      "Connexion en ligne et captures de démonstration de l’espace de travail et du design system NexusOS.",
     ),
     group: "Images",
-    assets: currentDesignShots,
+    assets: [...currentDesignShots, nexusLiveSignIn],
   },
   {
     id: "project-documentation",
@@ -693,8 +681,38 @@ export const nexusLibraryFolders: Folder[] = [
   },
 ];
 
+export const ghostEngineeringCaseStudy: Asset = {
+  id: "ghost-protocol-engineering-case-study",
+  title: l10n(
+    "Ghost Protocol — Engineering Case Study",
+    "Ghost Protocol — Technische Fallstudie",
+    "Ghost Protocol — Étude de cas d'ingénierie",
+  ),
+  description: l10n(
+    "Architecture decisions, eight security controls with where each is enforced, known gaps, and dated test and CI status (12 December 2026).",
+    "Architekturentscheidungen, acht Sicherheitskontrollen mit Ort der Durchsetzung, bekannte Lücken sowie datierter Test- und CI-Stand (12. Dezember 2026).",
+    "Décisions d'architecture, huit contrôles de sécurité avec leur point d'application, lacunes connues, état daté des tests et de la CI (12 décembre 2026).",
+  ),
+  kind: "pdf",
+  status: "published",
+  src: "/documents/ghost-protocol/ghost-protocol-engineering-case-study.pdf",
+  preview: "/documents/ghost-protocol/ghost-protocol-engineering-case-study.preview.webp",
+  meta: l10n("PDF · 6 pages · 12 December 2026", "PDF · 6 Seiten · 12. Dezember 2026", "PDF · 6 pages · 12 décembre 2026"),
+};
+
 /** Ghost Protocol library folders. Architecture and workflow carousels stay in their own sections. */
 export const ghostLibraryFolders: Folder[] = [
+  {
+    id: "gp-technical-documentation",
+    label: l10n("Technical Documentation", "Technische Dokumentation", "Documentation technique"),
+    description: l10n(
+      "Engineering case study with architecture, security controls, known gaps and dated test status.",
+      "Technische Fallstudie mit Architektur, Sicherheitskontrollen, bekannten Lücken und datiertem Teststand.",
+      "Étude de cas d'ingénierie : architecture, contrôles de sécurité, lacunes connues et état daté des tests.",
+    ),
+    group: "Documents",
+    assets: [ghostEngineeringCaseStudy],
+  },
   {
     id: "gp-architecture-system-design",
     label: l10n("Architecture & System Design", "Architektur und Systemdesign", "Architecture et conception système"),
@@ -732,12 +750,12 @@ export const ghostLibraryFolders: Folder[] = [
     id: "gp-web-client",
     label: l10n("Web client", "Webclient", "Client web"),
     description: l10n(
-      "Operations, mission lab and ranks, captured from the deployed web client.",
-      "Operations, Mission lab und Ranks, aufgenommen vom bereitgestellten Webclient.",
-      "Operations, Mission lab et Ranks, capturés depuis le client web déployé.",
+      "Screenshots from the deployed web client, including the public sign-in screen.",
+      "Aufnahmen aus dem bereitgestellten Webclient, darunter die öffentliche Anmeldung.",
+      "Captures du client web déployé, dont l’écran de connexion public.",
     ),
     group: "Images",
-    assets: ghostProtocolShots,
+    assets: [ghostLiveSignIn, ...ghostProtocolShots],
   },
   {
     id: "gp-interface",
@@ -753,24 +771,6 @@ export const ghostLibraryFolders: Folder[] = [
 ];
 
 export const folders: Folder[] = [
-  {
-    id: "cv",
-    label: l10n("CV", "Lebenslauf", "CV"),
-    description: l10n(
-      "Curriculum vitae, as sent to employers.",
-      "Lebenslauf, wie er an Arbeitgeber geht.",
-      "Curriculum vitae, tel qu'envoyé aux employeurs.",
-    ),
-    group: "Documents",
-    assets: [cv],
-  },
-  {
-    id: "education",
-    label: l10n("Education", "Ausbildung", "Formation"),
-    description: l10n("Degree certificate.", "Diplomurkunde.", "Diplôme."),
-    group: "Documents",
-    assets: [degree],
-  },
   ...nexusLibraryFolders,
   ...ghostLibraryFolders,
 ];

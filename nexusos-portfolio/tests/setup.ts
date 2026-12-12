@@ -32,3 +32,7 @@ HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLCanvasEl
 if (typeof HTMLElement.prototype.scrollIntoView !== "function") {
   HTMLElement.prototype.scrollIntoView = () => {};
 }
+
+// jsdom does not implement media playback; chapter buttons call play() after seeking.
+Object.defineProperty(HTMLMediaElement.prototype, "play", { configurable: true, value: () => Promise.resolve() });
+Object.defineProperty(HTMLMediaElement.prototype, "pause", { configurable: true, value: () => undefined });

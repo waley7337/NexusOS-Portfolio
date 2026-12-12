@@ -1,5 +1,5 @@
 import { GhostCompanyDemoCard, NexusCompanyDemoCard } from "~/components/DemoAccessCards";
-import { demoAccessNote } from "~/data/demoAccess";
+import { DEMO_SIGN_IN_AVAILABLE, demoAccessNote, demoAccessPausedNote } from "~/data/demoAccess";
 import { usePick } from "~/i18n/language";
 import { ui } from "~/i18n/ui";
 import { Section } from "~/sections/Section";
@@ -18,7 +18,7 @@ export function DemoAccessSection() {
         <GhostCompanyDemoCard />
       </div>
       <p className="text-small text-muted-foreground" id="demo-access-note" data-testid="demo-access-footer">
-        {t(demoAccessNote)}
+        {t(DEMO_SIGN_IN_AVAILABLE ? demoAccessNote : demoAccessPausedNote)}
       </p>
     </Section>
   );

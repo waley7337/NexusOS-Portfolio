@@ -6,13 +6,15 @@ import { ProjectProgress } from "~/components/ProjectProgress";
 import { translationCatalog, pick, type PortfolioLanguage } from "~/i18n/l10n";
 import { LanguageProvider } from "~/i18n/language";
 import { SECTIONS } from "~/sections/registry";
-import { transparencyDetail, transparencyOpening } from "~/data/transparency";
+import { about } from "~/data/positioning";
 import "~/data/assets";
 import "~/data/ghostProtocol";
 import "~/data/nexusos";
 import "~/data/profile";
 import "~/data/projects";
 import "~/data/workflow";
+import "~/data/positioning";
+import "~/data/dispomonsterEngineering";
 import "~/i18n/ui";
 
 describe("portfolio languages", () => {
@@ -20,7 +22,7 @@ describe("portfolio languages", () => {
     window.sessionStorage.clear();
     window.localStorage.clear();
     document.documentElement.lang = "en";
-    window.history.replaceState(null, "", "/#education");
+    window.history.replaceState(null, "", "/#services");
   });
 
   it("stores a complete catalog with no empty language", () => {
@@ -36,10 +38,6 @@ describe("portfolio languages", () => {
         if (section.groupLabels) expect(section.groupLabels[language].trim().length).toBeGreaterThan(0);
       }
     }
-    for (const language of ["en", "de", "fr"] as const) {
-      expect(transparencyDetail[language]).toHaveLength(transparencyDetail.en.length);
-      expect(transparencyOpening[language].body.trim().length).toBeGreaterThan(0);
-    }
   });
 
   it("throws instead of falling back when a language is missing", () => {
@@ -54,34 +52,32 @@ describe("portfolio languages", () => {
     expect(screen.getAllByRole("button", { name: "Français" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: "English" })[0]).toHaveAttribute("aria-pressed", "true");
 
-    expect(screen.getByRole("region", { name: "Education" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "View PDF" }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("region", { name: "Services" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Request a technical consultation" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("link", { name: "Overview" }).length).toBeGreaterThan(0);
-    expect(document.title).toMatch(/Software Developer/);
+    expect(document.title).toMatch(/Backend & Systems Engineer/);
 
     fireEvent.click(screen.getAllByRole("button", { name: "Français" })[0]);
-    expect(window.location.hash).toBe("#education");
+    expect(window.location.hash).toBe("#services");
     expect(document.documentElement).toHaveAttribute("lang", "fr");
     expect(window.localStorage.getItem("nexusos-portfolio:language")).toBe("fr");
     expect(screen.getAllByRole("button", { name: "Français" })[0]).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("region", { name: "Formation" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Services" })).toHaveTextContent("Architecture et développement backend");
     expect(screen.getAllByRole("link", { name: "Aperçu" }).length).toBeGreaterThan(0);
     expect(screen.queryByRole("link", { name: "Overview" })).not.toBeInTheDocument();
-    expect(screen.queryAllByRole("link", { name: "View PDF" })).toHaveLength(0);
-    expect(screen.getAllByRole("link", { name: "Voir le PDF" }).length).toBeGreaterThan(0);
-    expect(screen.getByRole("region", { name: "Transparence et démarche de développement" })).toHaveTextContent(
-      transparencyDetail.fr[0].heading,
-    );
-    expect(screen.getByRole("region", { name: "Formation" })).not.toHaveTextContent(transparencyOpening.en.body);
-    expect(document.title).toMatch(/Développeur logiciel/);
+    expect(screen.queryAllByRole("link", { name: "Request a technical consultation" })).toHaveLength(0);
+    expect(screen.getAllByRole("link", { name: "Demander un échange technique" }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("region", { name: "À propos" })).toHaveTextContent(about.positionBody.fr.replace(/[\u00a0\u202f]/g, " "));
+    expect(screen.getByRole("region", { name: "Services" })).not.toHaveTextContent("Backend architecture & development");
+    expect(document.title).toMatch(/Ingénieur backend et systèmes/);
 
     fireEvent.click(screen.getAllByRole("button", { name: "Deutsch" })[0]);
-    expect(window.location.hash).toBe("#education");
-    expect(screen.getByRole("region", { name: "Ausbildung" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "PDF ansehen" }).length).toBeGreaterThan(0);
+    expect(window.location.hash).toBe("#services");
+    expect(screen.getByRole("region", { name: "Leistungen" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Technische Beratung anfragen" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("link", { name: "Überblick" }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("link", { name: "Weitere Projekte" }).length).toBeGreaterThan(0);
-    expect(screen.queryByRole("link", { name: "Other projects" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Ausgewählte Projekte" }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("link", { name: "Selected work" })).not.toBeInTheDocument();
     expect(screen.getAllByText("In Entwicklung").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Nicht bewertet").length).toBeGreaterThan(0);
     expect(screen.queryByText("In Progress")).not.toBeInTheDocument();

@@ -7,26 +7,26 @@ import { l10n } from "~/i18n/l10n";
 
 export const nexusos = {
   subtitle: l10n(
-    "A multi-tenant business platform built in the unfashionable order: identity, authorization and tenant isolation first, product modules second.",
-    "Eine mandantenfähige Business-Plattform, gebaut in der unüblichen Reihenfolge: zuerst Identität, Autorisierung und Mandantenisolierung, danach die Produktmodule.",
-    "Une plateforme métier multi-tenant construite dans l'ordre peu courant : d'abord l'identité, l'autorisation et l'isolation des tenants, ensuite les modules produit.",
+    "Independent business application with shared sign-in, permissions, and separate company data.",
+    "Eigenständige Geschäftsanwendung mit gemeinsamer Anmeldung, Berechtigungen und getrennten Unternehmensdaten.",
+    "Application métier indépendante avec connexion et droits partagés, et données séparées par entreprise.",
   ),
   summary: [
     l10n(
-      "Business software fragments because every capability arrives with its own idea of who the user is, which company they belong to, and what they're allowed to do. NexusOS answers those three questions once, at the platform layer.",
-      "Business-Software zerfällt, weil jede Fähigkeit eine eigene Vorstellung davon mitbringt, wer die Nutzerin oder der Nutzer ist, zu welchem Unternehmen sie gehören und was sie tun dürfen. NexusOS beantwortet diese drei Fragen einmal, auf der Plattformebene.",
-      "Les logiciels métier se fragmentent parce que chaque capacité arrive avec sa propre idée de qui est l'utilisateur, de l'entreprise à laquelle il appartient et de ce qu'il a le droit de faire. NexusOS répond à ces trois questions une seule fois, au niveau de la plateforme.",
+      "I built and tested the rules that control who can sign in, what they can do, and which company’s data they can access. Business modules reuse those rules.",
+      "Ich habe die Regeln für Anmeldung, Berechtigungen und den Zugriff auf Unternehmensdaten entwickelt und getestet. Die Geschäftsmodule verwenden dieselben Regeln.",
+      "J’ai développé et testé les règles de connexion, de droits et d’accès aux données de chaque entreprise. Les modules métier réutilisent ces règles.",
     ),
     l10n(
-      "The straightforward path would have been to ship a CRM and retrofit multi-tenancy later. That path is faster to a demo and structurally hard to recover from, so the sequence was inverted: identity, permission and isolation layers were built and tested first, and product modules inherit them rather than reimplement them.",
-      "Der naheliegende Weg wäre gewesen, ein CRM auszuliefern und Mandantenfähigkeit später nachzurüsten. Dieser Weg führt schneller zu einer Demo und ist strukturell schwer zu korrigieren, deshalb wurde die Reihenfolge umgekehrt: Identitäts-, Berechtigungs- und Isolierungsschichten wurden zuerst gebaut und getestet, und die Produktmodule erben sie, statt sie neu zu implementieren.",
-      "La voie directe aurait été de livrer un CRM et d'ajouter le multi-tenant plus tard. Cette voie mène plus vite à une démo et se corrige difficilement, la séquence a donc été inversée : les couches d'identité, de permission et d'isolation ont été construites et testées d'abord, et les modules produit en héritent au lieu de les réimplémenter.",
+      "The backend uses FastAPI and PostgreSQL. Automated checks in GitHub Actions cover backend changes before release.",
+      "Das Backend nutzt FastAPI und PostgreSQL. Automatisierte Prüfungen in GitHub Actions prüfen Backend-Änderungen vor einem Release.",
+      "Le backend utilise FastAPI et PostgreSQL. Des contrôles automatisés dans GitHub Actions vérifient les changements avant leur livraison.",
     ),
   ],
   role: l10n(
-    "Sole engineer: system architecture, backend, frontend, database design, security engineering, design system, test suite and CI pipeline.",
-    "Alleiniger Entwickler: Systemarchitektur, Backend, Frontend, Datenbankentwurf, Sicherheitsengineering, Designsystem, Testsuite und CI-Pipeline.",
-    "Seul ingénieur : architecture système, backend, frontend, conception de la base de données, ingénierie de la sécurité, design system, suite de tests et pipeline CI.",
+    "Independent project. My work includes backend implementation, access rules, automated tests, and CI.",
+    "Eigenständiges Projekt. Mein Beitrag umfasst Backend, Zugriffsregeln, automatisierte Tests und CI.",
+    "Projet indépendant. Ma contribution couvre le backend, les règles d’accès, les tests automatisés et l’intégration continue.",
   ),
   highlights: [
     {
@@ -156,9 +156,9 @@ export const nexusos = {
     },
   ],
   interfaceNote: l10n(
-    "Current design, captured from the running NexusOS frontend against a local API stub with a demo identity: no production data. The full set of fifteen screens is in the library under System & interface.",
-    "Aktuelles Design, aufgenommen vom laufenden NexusOS-Frontend gegen einen lokalen API-Stub mit einer Demo-Identität: keine Produktionsdaten. Alle fünfzehn Bildschirme liegen in der Bibliothek unter System und Oberfläche.",
-    "Design actuel, capturé depuis le frontend NexusOS en cours d'exécution contre un stub d'API local avec une identité de démo : aucune donnée de production. Les quinze écrans sont dans la bibliothèque, sous Système et interface.",
+    "The sign-in screen is from the live site. The workspace and Capture screens show the running NexusOS frontend with demo data.",
+    "Die Anmeldung stammt von der Live-Website. Arbeitsbereich und Capture zeigen das laufende NexusOS-Frontend mit Demodaten.",
+    "L’écran de connexion vient du site en ligne. L’espace de travail et Capture montrent le frontend NexusOS avec des données de démonstration.",
   ),
   architecture: {
     system: l10n(

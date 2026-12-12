@@ -1,5 +1,6 @@
 import { Hero } from "~/sections/Hero";
-import { TransparencySection } from "~/sections/TransparencySection";
+import { ServicesSection } from "~/sections/ServicesSection";
+import { DispomonsterArchitectureSection, DispomonsterEngineeringSection, DispomonsterSection } from "~/sections/DispomonsterSections";
 import { NexusOSSection } from "~/sections/NexusOSSection";
 import { WorkflowSection } from "~/sections/WorkflowSection";
 import { ArchitectureSection } from "~/sections/ArchitectureSection";
@@ -7,19 +8,20 @@ import { NexusOSLibrarySection, GhostProtocolLibrarySection } from "~/sections/L
 import { GhostProtocolSection } from "~/sections/GhostProtocolSection";
 import { GhostProtocolWorkflowSection } from "~/sections/GhostProtocolWorkflowSection";
 import { GhostProtocolArchitectureSection } from "~/sections/GhostProtocolArchitectureSection";
-import { CvSection } from "~/sections/CvSection";
-import { EducationSection } from "~/sections/EducationSection";
 import { ProjectsSection } from "~/sections/ProjectsSection";
+import { TransparencySection } from "~/sections/TransparencySection";
 import { DemoAccessSection } from "~/sections/DemoAccessSection";
 import { ContactSection } from "~/sections/ContactSection";
 
+/** Page order mirrors the registry: positioning, services, case studies, then supporting sections. */
 export function Portfolio() {
   return (
     <div className="portfolio-sheet">
       <Hero />
-      <TransparencySection />
-      <CvSection />
-      <EducationSection />
+      <ServicesSection />
+      <DispomonsterSection />
+      <DispomonsterEngineeringSection />
+      <DispomonsterArchitectureSection />
       <NexusOSSection />
       <WorkflowSection />
       <ArchitectureSection />
@@ -29,6 +31,7 @@ export function Portfolio() {
       <GhostProtocolArchitectureSection />
       <GhostProtocolLibrarySection />
       <ProjectsSection />
+      <TransparencySection />
       <DemoAccessSection />
       <ContactSection />
     </div>

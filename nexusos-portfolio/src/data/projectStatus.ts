@@ -25,6 +25,7 @@
  * prototype. The project card keeps "Prototype · local only".
  */
 
+import { dispoProgress } from "~/data/dispomonsterProgress";
 import type { PortfolioLanguage } from "~/i18n/l10n";
 
 export type DeliverableState =
@@ -194,6 +195,9 @@ export type ProgressStatus = "in-progress" | "completed" | "planned";
 export interface ProjectProgress {
   id: string;
   name: string;
+  localizedName?: Record<PortfolioLanguage, string>;
+  showRemaining?: boolean;
+  unverified?: boolean;
   /** Headline 0–100 figure. Null when no percentage was recovered. */
   percent: number | null;
   /**
@@ -212,6 +216,7 @@ const nexusPercent = weightedCompletion(nexusosAssessment.measurements);
 const ghostPercent = weightedCompletion(ghostProtocolAssessment.measurements);
 
 export const projectProgress: ProjectProgress[] = [
+  ...dispoProgress,
   {
     id: "nexusos",
     name: "NexusOS",

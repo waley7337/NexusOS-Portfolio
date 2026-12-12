@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { progressById, progressChrome, progressStatusLabel, type ProgressStatus } from "~/data/projectStatus";
+import { l10n } from "~/i18n/l10n";
 import { usePortfolioLanguage } from "~/i18n/language";
 
 const STATUS_VARIANT: Record<ProgressStatus, "success" | "info" | "warning" | "default"> = {
   completed: "success",
   "in-progress": "info",
   planned: "default",
+};
+
+const completionWords = {
+  complete: l10n("complete", "abgeschlossen", "terminé"),
+  remaining: l10n("remaining", "offen", "restant"),
+  unverified: l10n("Unverified", "Nicht verifiziert", "À vérifier"),
 };
 
 function useReducedMotion() {
@@ -88,7 +95,12 @@ export function ProjectProgress({ id }: { id: string }) {
   const statusLabel = status ? progressStatusLabel[language][status] : null;
   const scope = entry.scope[language];
   const assessed = entry.updatedLabel ? `${chrome.assessed} ${entry.updatedLabel[language]}` : null;
-  const valueText = percent === null ? chrome.notAssessed : `${percent}%`;
+  const name = entry.localizedName?.[language] ?? entry.name;
+  const emptyLabel = entry.unverified ? completionWords.unverified[language] : chrome.notAssessed;
+  const remaining = percent === null ? null : `${100 - percent}% ${completionWords.remaining[language]}`;
+  const valueText = percent === null ? emptyLabel : entry.showRemaining
+    ? `${percent}% ${completionWords.complete[language]}, ${remaining}`
+    : `${percent}%`;
   const fill = percent !== null && visible ? percent : 0;
 
   return (
@@ -101,12 +113,12 @@ export function ProjectProgress({ id }: { id: string }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <p className="min-w-0 text-sm font-medium text-foreground">
-          <span>{entry.name}</span>
+          <span>{name}</span>
           {percent !== null ? (
             <>
               <span aria-hidden="true"> — </span>
               <span className="num font-mono text-[28px] font-semibold leading-none" aria-hidden="true">
-                {shown}%
+                {shown}%{entry.showRemaining && <span className="text-sm font-normal"> {completionWords.complete[language]}</span>}
               </span>
             </>
           ) : null}
@@ -115,13 +127,13 @@ export function ProjectProgress({ id }: { id: string }) {
       </div>
       {percent === null ? (
         <p className="num font-mono text-[28px] font-semibold leading-none text-foreground" aria-hidden="true">
-          {chrome.notAssessed}
+          {emptyLabel}
         </p>
       ) : null}
       <div
         className="project-progress-track"
         role="progressbar"
-        aria-label={`${entry.name} ${chrome.completion}`}
+        aria-label={`${name} ${chrome.completion}`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent === null ? undefined : percent}
@@ -129,10 +141,11 @@ export function ProjectProgress({ id }: { id: string }) {
       >
         <span className="project-progress-fill" style={{ width: `${fill}%` }} />
       </div>
+      {entry.showRemaining && remaining && <p className="text-small text-muted-foreground">{remaining}</p>}
       <p className="text-small leading-relaxed text-muted-foreground">{scope}</p>
       {assessed ? <p className="text-machine">{assessed}</p> : null}
       <p className="sr-only">
-        {entry.name}. {valueText}. {statusLabel ? `${statusLabel}. ` : ""}{scope}
+        {name}. {valueText}. {statusLabel ? `${statusLabel}. ` : ""}{scope}
         {assessed ? ` ${assessed}.` : ""}
       </p>
     </div>

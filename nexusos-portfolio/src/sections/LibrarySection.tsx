@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { AssetPreviewDialog } from "~/components/AssetPreviewDialog";
 import { FolderExplorer } from "~/components/FolderExplorer";
 import {
+  ghostEngineeringCaseStudy,
   ghostLibraryFolders,
   nexusCaseStudyPreviews,
   nexusLibraryFolders,
@@ -13,11 +14,11 @@ import { ui } from "~/i18n/ui";
 import { sectionTitle } from "~/sections/registry";
 import { Section } from "~/sections/Section";
 
-function CaseStudyPreviews({ assets }: { assets: Asset[] }) {
+export function CaseStudyPreviews({ assets, testId = "nexus-case-study" }: { assets: Asset[]; testId?: string }) {
   const t = usePick();
   const [preview, setPreview] = useState<Asset | null>(null);
   return (
-    <div className="space-y-3" data-testid="nexus-case-study">
+    <div className="space-y-3" data-testid={testId}>
       <p className="eyebrow">{t(ui.caseStudy)}</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {assets.map((asset) => (
@@ -70,6 +71,7 @@ export function GhostProtocolLibrarySection() {
       subtitle={t(ui.ghostLibrarySubtitle)}
     >
       <FolderExplorer folders={ghostLibraryFolders} />
+      <CaseStudyPreviews assets={[ghostEngineeringCaseStudy]} testId="ghost-case-study" />
     </Section>
   );
 }

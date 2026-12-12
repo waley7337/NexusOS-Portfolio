@@ -1,0 +1,4 @@
+# Never upload unapproved client media with the Vercel CLI.
+private-media/
+dist-approved/
+dist-full/

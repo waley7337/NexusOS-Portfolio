@@ -49,9 +49,9 @@ export const workflowCycle = "Architecture → Implementation → Integration �
 export const workflowStack = "React · TypeScript · FastAPI · PostgreSQL · Redis · Git · GitHub · Vercel · Railway · Cloudflare";
 
 export const workflowRelationship = {
-  en: "These steps describe how NexusOS is developed. A workflow description is not evidence that a feature is operational. What is implemented, what is verified and what is only planned is stated separately under Transparency & Development Approach and on each project.",
-  de: "Diese Schritte beschreiben, wie NexusOS entwickelt wird. Eine Beschreibung des Arbeitsablaufs ist kein Nachweis, dass eine Funktion betriebsbereit ist. Was umgesetzt, was überprüft und was nur geplant ist, steht getrennt unter Transparenz & Entwicklungsansatz und bei jedem Projekt.",
-  fr: "Ces étapes décrivent comment NexusOS est développé. Une description du processus ne prouve pas qu'une fonction est opérationnelle. Ce qui est implémenté, ce qui est vérifié et ce qui est seulement prévu est indiqué séparément sous Transparence et démarche de développement, et sur chaque projet.",
+  en: "See About for how I verify changes and the NexusOS overview for the project’s documented implementation status.",
+  de: "Unter „Über mich“ steht, wie ich Änderungen prüfe. Der dokumentierte Umsetzungsstand steht im NexusOS-Überblick.",
+  fr: "La section À propos explique comment je vérifie les changements. La présentation de NexusOS indique l’état documenté du projet.",
 } as const;
 
 export const workflowDe = {

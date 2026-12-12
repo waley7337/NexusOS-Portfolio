@@ -122,14 +122,15 @@ function FolderTile({ folder, onOpen }: { folder: Folder; onOpen: () => void }) 
 
 function AssetTile({ asset, onOpen }: { asset: Asset; onOpen: () => void }) {
   const t = usePick();
+  const thumbnail = asset.preview ?? (asset.kind === "image" ? asset.src : undefined);
   const Icon = asset.status === "withheld" ? Lock : asset.kind === "image" ? ImageIcon : FileText;
   return (
     <Card interactive className="overflow-hidden">
       <button type="button" onClick={onOpen} className="focus-ring block w-full text-left" aria-label={t(asset.title)} data-asset={asset.id}>
         <div className="aspect-[16/10] overflow-hidden border-b border-line-soft bg-surface-1">
-          {asset.preview && asset.status === "published" && !asset.notice ? (
+          {thumbnail && asset.status === "published" && !asset.notice ? (
             <img
-              src={asset.preview}
+              src={thumbnail}
               alt=""
               loading="lazy"
               draggable={shouldGuardPreview(asset) ? false : undefined}

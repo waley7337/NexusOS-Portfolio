@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { AppWindow, BookOpen, FileText, FolderOpen, GraduationCap, LayoutDashboard, Mail, Network, Orbit, ScrollText, Shield, Target, Workflow } from "lucide-react";
+import { AppWindow, BookOpen, Briefcase, CalendarDays, Cog, FolderOpen, LayoutDashboard, Mail, Network, Orbit, ScrollText, Shield } from "lucide-react";
 import { pick, type L10n, type PortfolioLanguage } from "~/i18n/l10n";
 
 export interface SectionEntry {
@@ -24,7 +24,8 @@ export function sectionTitle(id: string, language: PortfolioLanguage): string {
 }
 
 /**
- * Sidebar order is the page order. The eight project tabs sit together.
+ * Sidebar order is the page order: positioning and services first, then the
+ * three case studies (DispoMonster leads), then supporting sections.
  * Group labels are rendered by the nav; they are not extra sections.
  */
 const same = (text: string): L10n<string> => ({ en: text, de: text, fr: text });
@@ -32,13 +33,9 @@ const same = (text: string): L10n<string> => ({ en: text, de: text, fr: text });
 const nexusGroup = same("NexusOS");
 const ghostGroup = same("Ghost Protocol");
 
+const dispoGroup = same("DispoMonster");
+
 export const SECTIONS: SectionEntry[] = [
-  {
-    id: "objective",
-    label: "Engineering objective",
-    labels: { en: "Engineering objective", de: "Entwicklungsziel", fr: "Objectif d'ingénierie" },
-    icon: Target,
-  },
   {
     id: "overview",
     label: "Overview",
@@ -46,33 +43,34 @@ export const SECTIONS: SectionEntry[] = [
     icon: LayoutDashboard,
   },
   {
-    id: "transparency",
-    label: "Transparency & Development Approach",
-    labels: {
-      en: "Transparency & Development Approach",
-      de: "Transparenz & Entwicklungsansatz",
-      fr: "Transparence et démarche de développement",
-    },
-    icon: ScrollText,
+    id: "services",
+    label: "Services",
+    labels: { en: "Services", de: "Leistungen", fr: "Services" },
+    icon: Briefcase,
+  },
+  { id: "dispomonster", label: "DispoMonster", labels: same("DispoMonster"), icon: CalendarDays, group: "DispoMonster", groupLabels: dispoGroup },
+  {
+    id: "dispomonster-engineering",
+    label: "DispoMonster Engineering",
+    labels: { en: "DispoMonster Engineering", de: "DispoMonster-Engineering", fr: "Ingénierie DispoMonster" },
+    icon: Cog,
+    group: "DispoMonster",
+    groupLabels: dispoGroup,
   },
   {
-    id: "cv",
-    label: "CV",
-    labels: { en: "CV", de: "Lebenslauf", fr: "CV" },
-    icon: FileText,
-  },
-  {
-    id: "education",
-    label: "Education",
-    labels: { en: "Education", de: "Ausbildung", fr: "Formation" },
-    icon: GraduationCap,
+    id: "dispomonster-architecture",
+    label: "DispoMonster Architecture",
+    labels: { en: "DispoMonster Architecture", de: "DispoMonster-Architektur", fr: "Architecture DispoMonster" },
+    icon: Network,
+    group: "DispoMonster",
+    groupLabels: dispoGroup,
   },
   { id: "nexusos", label: "NexusOS", labels: same("NexusOS"), icon: Orbit, group: "NexusOS", groupLabels: nexusGroup },
   {
     id: "workflow",
     label: "NexusOS Workflow",
     labels: { en: "NexusOS Workflow", de: "NexusOS-Arbeitsablauf", fr: "Processus NexusOS" },
-    icon: Workflow,
+    icon: Cog,
     group: "NexusOS",
     groupLabels: nexusGroup,
   },
@@ -108,7 +106,7 @@ export const SECTIONS: SectionEntry[] = [
       de: "Ghost-Protocol-Arbeitsablauf",
       fr: "Processus Ghost Protocol",
     },
-    icon: Workflow,
+    icon: Cog,
     group: "Ghost Protocol",
     groupLabels: ghostGroup,
   },
@@ -138,9 +136,15 @@ export const SECTIONS: SectionEntry[] = [
   },
   {
     id: "projects",
-    label: "Other projects",
-    labels: { en: "Other projects", de: "Weitere Projekte", fr: "Autres projets" },
+    label: "Selected work",
+    labels: { en: "Selected work", de: "Ausgewählte Projekte", fr: "Projets sélectionnés" },
     icon: BookOpen,
+  },
+  {
+    id: "transparency",
+    label: "About",
+    labels: { en: "About", de: "Über mich", fr: "À propos" },
+    icon: ScrollText,
   },
   {
     id: "demos",
@@ -157,6 +161,9 @@ export const SECTIONS: SectionEntry[] = [
 ];
 
 export const PROJECT_TAB_LABELS = [
+  "DispoMonster",
+  "DispoMonster Engineering",
+  "DispoMonster Architecture",
   "NexusOS",
   "NexusOS Workflow",
   "NexusOS Architecture",

@@ -8,6 +8,7 @@ import { cv, type Asset } from "~/data/assets";
 import { profile } from "~/data/profile";
 import { blockPreviewGesture, shouldGuardPreview } from "~/components/previewGuard";
 import { usePick, usePortfolioLanguage } from "~/i18n/language";
+import { isUpworkView } from "~/lib/upworkView";
 import { ui } from "~/i18n/ui";
 
 /** Preview for any registry asset: image, PDF, or a withheld placeholder. */
@@ -57,6 +58,7 @@ function AssetBody({ asset }: { asset: Asset }) {
   const { language } = usePortfolioLanguage();
   const pageAlt = `${t(asset.title)}${language === "fr" ? " : " : ": "}${t(ui.firstPage)}`;
   if (asset.status === "withheld") {
+    if (isUpworkView()) return null;
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
         <Lock className="h-[var(--icon-md)] w-[var(--icon-md)] text-muted-foreground" aria-hidden="true" />
@@ -92,6 +94,7 @@ function AssetBody({ asset }: { asset: Asset }) {
 export function AssetActions({ asset, className }: { asset: Asset; className?: string }) {
   const t = usePick();
   if (asset.status === "withheld") {
+    if (isUpworkView()) return null;
     return (
       <div className={cn("flex flex-wrap gap-2", className)}>
         <a

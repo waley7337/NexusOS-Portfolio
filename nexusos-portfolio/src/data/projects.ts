@@ -28,9 +28,9 @@ export const otherProjects: OtherProject[] = [
     status: "in-progress",
     statusLabel: l10n("In progress", "In Entwicklung", "En cours"),
     summary: l10n(
-      "Cybersecurity learning platform: an Electron desktop app and a static web client, with a Node.js API for authentication, profile and progress. The web client is deployed. Password reset, signed public desktop builds and conflict-safe multi-device sync are not.",
-      "Lernplattform für Cybersicherheit: eine Electron-Desktop-App und ein statischer Webclient, mit einer Node.js-API für Authentifizierung, Profil und Fortschritt. Der Webclient ist bereitgestellt. Passwort-Zurücksetzen, signierte öffentliche Desktop-Builds und konfliktsichere Synchronisation über mehrere Geräte sind es nicht.",
-      "Plateforme d'apprentissage en cybersécurité : une application bureau Electron et un client web statique, avec une API Node.js pour l'authentification, le profil et la progression. Le client web est déployé. La réinitialisation du mot de passe, les builds bureau publics signés et une synchronisation multi-appareils sans conflit ne le sont pas.",
+      "An independent project with a web client and desktop app. I integrated both with a Node.js API for sign-in, profiles, and saved progress. The public repository includes design and desktop release documentation.",
+      "Eigenständiges Projekt mit Webclient und Desktop-App. Ich habe beide für Anmeldung, Profile und Fortschritt an eine Node.js-API angebunden. Das öffentliche Repository enthält die Design- und Desktop-Release-Dokumentation.",
+      "Projet indépendant avec un client web et une application de bureau. J’ai relié les deux à une API Node.js pour la connexion, les profils et la sauvegarde de la progression. Le dépôt public contient la documentation de conception et de livraison desktop.",
     ),
     stack: ["Electron 37", "Static web", "Node.js", "PostgreSQL", "Argon2id", "JWT"],
     features: [
@@ -84,9 +84,9 @@ export const otherProjects: OtherProject[] = [
     status: "prototype",
     statusLabel: l10n("Prototype · local only", "Prototyp · nur lokal", "Prototype · local uniquement"),
     summary: l10n(
-      "Local Python tool that turns a Nessus XML scan into a PDF report. It runs in Streamlit on the machine it is installed on. There is no hosted demo.",
-      "Lokales Python-Werkzeug, das einen Nessus-XML-Scan in einen PDF-Bericht überführt. Es läuft in Streamlit auf dem Rechner, auf dem es installiert ist. Es gibt keine gehostete Demo.",
-      "Outil Python local qui transforme un scan XML Nessus en rapport PDF. Il s'exécute dans Streamlit sur la machine où il est installé. Il n'y a pas de démo hébergée.",
+      "I built a local Python tool that imports Nessus scan results, groups repeated findings across hosts, and exports a PDF for review.",
+      "Ich habe ein lokales Python-Werkzeug gebaut, das Nessus-Scanergebnisse importiert, gleiche Befunde über mehrere Hosts bündelt und ein PDF zur Prüfung erstellt.",
+      "J’ai créé un outil Python local qui importe les résultats Nessus, regroupe les constats répétés sur plusieurs hôtes et exporte un PDF pour relecture.",
     ),
     stack: ["Python", "Streamlit", "ReportLab"],
     features: [
