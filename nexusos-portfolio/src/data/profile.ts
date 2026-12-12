@@ -1,61 +1,44 @@
 /**
- * Profile facts. Every value here is taken from Waley's own documents
- * (CV, degree certificate, NexusOS case study and portfolio summary) —
- * nothing is inferred or embellished.
+ * Profile facts. Positioning copy lives in positioning.ts. Educational
+ * background is deliberately not part of the public profile.
  */
+import { l10n } from "~/i18n/l10n";
 
 export const profile = {
   name: "Waley El-Nagdi",
-  role: "Software Developer",
-  focus: "Backend Development & Systems Integration",
-  stack: ["Python", "REST APIs", "PostgreSQL", "Business Applications"],
-  pitch:
-    "A self-taught developer applying for a company placement through the AQUA pathway toward the Lehrabschlussprüfung (LAP) in Applikationsentwicklung – Coding.",
-  location: "St. Pölten, Austria",
-  availability: "Full-time · remote preferred · willing to travel",
+  role: l10n(
+    "Backend & Systems Engineer · Applify GmbH",
+    "Backend- & Systems-Engineer · Applify GmbH",
+    "Ingénieur backend et systèmes · Applify GmbH",
+  ),
+  focus: l10n(
+    "Secure SaaS, APIs, Architecture & DevOps",
+    "Sichere SaaS, APIs, Architektur & DevOps",
+    "SaaS sécurisés, API, architecture et DevOps",
+  ),
+  pitch: l10n(
+    "I engineer the parts of a product that must not fail: data integrity, access control, database migrations and releases you can undo.",
+    "Ich entwickle die Teile eines Produkts, die nicht ausfallen dürfen: Datenintegrität, Zugriffskontrolle, Datenbankmigrationen und Releases, die sich zurücknehmen lassen.",
+    "Je conçois ce qui ne doit pas tomber en panne dans un produit : intégrité des données, contrôle d’accès, migrations de base de données et livraisons réversibles.",
+  ),
+  location: l10n("St. Pölten, Austria", "St. Pölten, Österreich", "St. Pölten, Autriche"),
+  availability: l10n(
+    "Available for remote freelance projects alongside my position at Applify GmbH",
+    "Neben meiner Position bei der Applify GmbH für freiberufliche Remote-Projekte verfügbar",
+    "Disponible pour des missions freelance à distance, en parallèle de mon poste chez Applify GmbH",
+  ),
   email: "waleyelnagdi7@gmail.com",
   github: "https://github.com/waley7337",
   phone: "+43 676 5119613",
   liveApp: {
     url: "https://nexuops.com/login",
     host: "nexuops.com",
-    note: "Opens the sign-in page of the live NexusOS app. No demo account or credentials are provided.",
+    note: l10n(
+      "Opens the sign-in page of the live NexusOS app.",
+      "Öffnet die Anmeldeseite der laufenden NexusOS-Anwendung.",
+      "Ouvre la page de connexion de l'application NexusOS en ligne.",
+    ),
   },
-};
-
-export const approach = [
-  {
-    title: "Understand first",
-    body: "I try to understand the code, the architectural choices and the trade-offs behind a solution before I rely on it.",
-  },
-  {
-    title: "Question the output",
-    body: "I use LLMs as learning assistants and treat generated answers as proposals to check, not as facts.",
-  },
-  {
-    title: "Stay honest",
-    body: "I do not yet understand every component of my projects equally well — and I am actively building that competence.",
-  },
-];
-
-export const stats = [
-  { value: "5", label: "Architecture layers" },
-  { value: "7", label: "Security layers" },
-  { value: "~110", label: "Security tests" },
-  { value: "31", label: "UI components" },
-];
-
-export const education = {
-  institution: "Université de Strasbourg",
-  degree: "Licence",
-  field: "Langues, littératures étrangères et régionales — Département d'études anglophones",
-  honours: "Mention bien",
-  academicYear: "2019–2020",
-  awarded: "30 June 2020",
-  cvWording: "Licence – Anglistik / Englische Studien, 2016–2020",
-  further: {
-    institution: "LISAA – Institut Supérieur des Arts Appliqués",
-    detail: "Hochschulausbildung in angewandter Kunst",
-    years: "2021–2022",
-  },
+  /** NexusOS workspace identifier shown next to the demo sign-in. */
+  companyPortfolioId: "el-nagdi-s-portfolio",
 };

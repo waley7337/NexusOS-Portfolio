@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.150 --> 00:00:09.000
+NexusOS est une plateforme métier multi-locataire. J’ai d’abord construit l’identité, les autorisations et l’isolation des locataires, puis les modules métier.
+
+00:00:09.300 --> 00:00:17.450
+Les mots de passe sont hachés avec Argon2. Les sessions utilisent des jetons d’accès JWT courts et des jetons de rafraîchissement renouvelés à chaque usage.
+
+00:00:17.750 --> 00:00:25.900
+La réutilisation d’un jeton déjà consommé est traitée comme une compromission : toutes les sessions sont révoquées et un événement d’audit est enregistré.
+
+00:00:26.200 --> 00:00:32.850
+Mission Control affiche les sondes de disponibilité de l’API et de la base de données pour l’espace connecté.
+
+00:00:33.150 --> 00:00:39.800
+Le rôle et les permissions sont rechargés depuis PostgreSQL à chaque requête protégée : une révocation s’applique dès la requête suivante.
+
+00:00:40.100 --> 00:00:48.275
+Les requêtes ne transmettent jamais d’identifiant de locataire : l’entreprise est lue à chaque requête dans l’enregistrement de l’utilisateur.
+
+00:00:48.575 --> 00:00:56.750
+Des clés étrangères composites sur (id, company_id) rendent impossible toute relation entre locataires. La sécurité au niveau des lignes est prévue, pas encore en place.
+
+00:00:57.050 --> 00:01:04.600
+Le chemin d’une requête : liste CORS validée au démarrage, en-têtes de sécurité, frontière de proxy de confiance et limitation de débit via Redis.
+
+00:01:04.900 --> 00:01:12.450
+Le schéma indique aussi ce qui n’est volontairement pas revendiqué et les risques résiduels, comme la limitation inopérante si Redis échoue.
+
+00:01:12.750 --> 00:01:19.075
+Application React 19, FastAPI avec SQLAlchemy asynchrone et migrations Alembic, PostgreSQL 16 et Redis 7, exécutés avec Docker Compose.
+
+00:01:19.375 --> 00:01:25.700
+Chaque modification passe par la CI GitHub Actions avec pytest, Vitest et ruff avant d’atteindre main.
+
+00:01:26.000 --> 00:01:33.200
+Chaque module indique s’il est opérationnel. L’interface distingue les fonctions disponibles, à venir et pas encore opérationnelles.
+
+00:01:33.500 --> 00:01:39.600
+Capture ouvre pages et actions au clavier. Les actions n’apparaissent qu’une fois leurs modules livrés.
+
+00:01:39.900 --> 00:01:47.150
+Un design system fondé sur des tokens, avec un guide de style vivant. Ce portfolio est compilé à partir des mêmes composants NexusOS.
+
+00:01:47.450 --> 00:01:54.000
+Les deux thèmes proviennent des mêmes tokens. Les vues de cet espace de travail utilisent des données de démonstration.

@@ -1,22 +1,38 @@
 import { Hero } from "~/sections/Hero";
+import { ServicesSection } from "~/sections/ServicesSection";
+import { DispomonsterArchitectureSection, DispomonsterEngineeringSection, DispomonsterSection } from "~/sections/DispomonsterSections";
 import { NexusOSSection } from "~/sections/NexusOSSection";
+import { WorkflowSection } from "~/sections/WorkflowSection";
 import { ArchitectureSection } from "~/sections/ArchitectureSection";
-import { LibrarySection } from "~/sections/LibrarySection";
-import { CvSection } from "~/sections/CvSection";
-import { EducationSection } from "~/sections/EducationSection";
+import { NexusOSLibrarySection, GhostProtocolLibrarySection } from "~/sections/LibrarySection";
+import { GhostProtocolSection } from "~/sections/GhostProtocolSection";
+import { GhostProtocolWorkflowSection } from "~/sections/GhostProtocolWorkflowSection";
+import { GhostProtocolArchitectureSection } from "~/sections/GhostProtocolArchitectureSection";
 import { ProjectsSection } from "~/sections/ProjectsSection";
+import { TransparencySection } from "~/sections/TransparencySection";
+import { DemoAccessSection } from "~/sections/DemoAccessSection";
 import { ContactSection } from "~/sections/ContactSection";
 
+/** Page order mirrors the registry: positioning, services, case studies, then supporting sections. */
 export function Portfolio() {
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-20 px-5 pb-16 pt-8 sm:px-8 lg:px-10 lg:pt-12">
+    <div className="portfolio-sheet">
       <Hero />
+      <ServicesSection />
+      <DispomonsterSection />
+      <DispomonsterEngineeringSection />
+      <DispomonsterArchitectureSection />
       <NexusOSSection />
+      <WorkflowSection />
       <ArchitectureSection />
-      <LibrarySection />
-      <CvSection />
-      <EducationSection />
+      <NexusOSLibrarySection />
+      <GhostProtocolSection />
+      <GhostProtocolWorkflowSection />
+      <GhostProtocolArchitectureSection />
+      <GhostProtocolLibrarySection />
       <ProjectsSection />
+      <TransparencySection />
+      <DemoAccessSection />
       <ContactSection />
     </div>
   );

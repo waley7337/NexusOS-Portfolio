@@ -25,6 +25,7 @@
     "vitest.config.ts",
     "tailwind.config.ts",
     "nexus.config.ts",
+    "private-media.ts",
     "tailwind.shared-modules.ts"
   ]
 }

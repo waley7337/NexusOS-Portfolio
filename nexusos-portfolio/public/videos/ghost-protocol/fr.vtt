@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.150 --> 00:00:08.700
+Ghost Protocol est une plateforme de formation à la cybersécurité : un client web statique et une application Electron qui partagent une API Node.js.
+
+00:00:09.000 --> 00:00:13.900
+Le client web s’ouvre sur une séquence de démarrage façon terminal avant la connexion.
+
+00:00:14.200 --> 00:00:21.500
+Les mots de passe sont hachés avec Argon2id. Les jetons d’accès sont des JWT courts ; les jetons de rafraîchissement sont stockés hachés et renouvelés.
+
+00:00:21.800 --> 00:00:29.100
+Dans le navigateur, les jetons restent en mémoire. L’application de bureau peut conserver le jeton dans Electron safeStorage.
+
+00:00:29.400 --> 00:00:36.950
+Les missions sont classées par niveau. Profil et progression passent uniquement par l’API : aucun client n’accède directement à PostgreSQL.
+
+00:00:37.250 --> 00:00:44.300
+Chaque mission explique une vraie classe d’attaque, ici le request splitting HTTP/2 par injection CRLF, avec un schéma d’attaque.
+
+00:00:44.600 --> 00:00:50.450
+L’apprenant rédige la requête HTTP brute dans l’éditeur de payload et la compare à la réponse du serveur.
+
+00:00:50.750 --> 00:01:00.900
+Les missions terminées rapportent de l’XP et la progression se synchronise via l’API entre web et bureau. La dernière écriture l’emporte : la synchronisation n’est pas sûre en cas de conflit.
+
+00:01:01.200 --> 00:01:08.650
+Le client web est hébergé sur Vercel ; l’API et PostgreSQL tournent sur Railway. L’application est mono-utilisateur, pas multi-locataire.
+
+00:01:08.950 --> 00:01:15.500
+L’isolation du renderer Electron est activée. Le modèle de sécurité sépare les contrôles en place des contrôles prévus.
+
+00:01:15.800 --> 00:01:22.975
+L’audit de livraison : feu vert conditionnel pour les tests privés et les démos encadrées, refus pour une distribution publique non signée.
+
+00:01:23.275 --> 00:01:30.450
+La dernière exécution de la CI sur main a échoué à la compilation et reste ouverte. Les écrans proviennent de captures antérieures.

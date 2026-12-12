@@ -2,3 +2,11 @@ node_modules/
 dist/
 *.tsbuildinfo
 .vercel
+
+# Client media that is not approved for publication. Never commit or deploy.
+# Included in a build only with PORTFOLIO_DISPOMONSTER_MEDIA=approved (see README).
+private-media/
+
+# Local preview builds with approved private media. Never commit or upload.
+dist-approved/
+dist-full/

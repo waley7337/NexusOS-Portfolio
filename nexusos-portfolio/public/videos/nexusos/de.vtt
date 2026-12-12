@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.150 --> 00:00:09.000
+NexusOS ist eine mandantenfähige Business-Plattform. Ich habe zuerst Identität, Berechtigungen und Mandantentrennung gebaut, danach die Fachmodule.
+
+00:00:09.300 --> 00:00:17.450
+Passwörter werden mit Argon2 gehasht. Sitzungen nutzen kurzlebige JWT-Access-Tokens und Refresh-Tokens, die bei jeder Nutzung rotieren.
+
+00:00:17.750 --> 00:00:25.900
+Ein bereits verbrauchter Refresh-Token gilt als Kompromittierung: Alle Sitzungen des Nutzers werden widerrufen und ein Audit-Ereignis wird geschrieben.
+
+00:00:26.200 --> 00:00:32.850
+Mission Control zeigt die Live-Bereitschaftsprüfungen von API und Datenbank für den angemeldeten Arbeitsbereich.
+
+00:00:33.150 --> 00:00:39.800
+Rolle und Berechtigungen werden bei jeder geschützten Anfrage aus PostgreSQL neu geladen. Ein Entzug greift bei der nächsten Anfrage.
+
+00:00:40.100 --> 00:00:48.275
+Anfragen tragen nie eine Mandanten-ID. Das Unternehmen wird bei jeder Anfrage aus dem gespeicherten Nutzerdatensatz gelesen.
+
+00:00:48.575 --> 00:00:56.750
+Zusammengesetzte Fremdschlüssel auf (id, company_id) machen mandantenübergreifende Beziehungen unspeicherbar. Row-Level Security ist geplant, nicht umgesetzt.
+
+00:00:57.050 --> 00:01:04.600
+Der Anfragepfad: CORS-Allowlist mit Prüfung beim Start, Security-Header, eine Trusted-Proxy-Grenze und Rate Limiting über Redis.
+
+00:01:04.900 --> 00:01:12.450
+Das Diagramm nennt auch bewusst nicht beanspruchte Punkte und Restrisiken, etwa dass das Rate Limiting bei Redis-Fehlern offen bleibt.
+
+00:01:12.750 --> 00:01:19.075
+React-19-SPA, FastAPI mit asynchronem SQLAlchemy und Alembic-Migrationen, PostgreSQL 16 und Redis 7, betrieben mit Docker Compose.
+
+00:01:19.375 --> 00:01:25.700
+Jede Änderung durchläuft vor dem Merge GitHub-Actions-CI mit pytest, Vitest und ruff.
+
+00:01:26.000 --> 00:01:33.200
+Jedes Modul zeigt, ob es betriebsbereit ist. Die Oberfläche trennt verfügbare, kommende und noch nicht betriebsbereite Funktionen.
+
+00:01:33.500 --> 00:01:39.600
+Capture öffnet Seiten und Aktionen per Tastatur. Aktionen erscheinen erst, wenn ihre Module ausgeliefert sind.
+
+00:01:39.900 --> 00:01:47.150
+Ein tokenbasiertes Designsystem mit lebendem Styleguide. Dieses Portfolio wird aus denselben NexusOS-Komponenten gebaut.
+
+00:01:47.450 --> 00:01:54.000
+Beide Designs entstehen aus denselben Tokens. Die Arbeitsbereiche in diesem Video zeigen Demodaten.

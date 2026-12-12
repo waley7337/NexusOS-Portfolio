@@ -4,18 +4,26 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { describe, expect, it } from "vitest";
 import {
-  DEGREE_PRIVACY_NOTICE,
+  caseStudy,
+  implementationStatus,
+  portfolioSummary,
   currentDesignShots,
   cv,
-  degree,
   folders,
-  portfolio2026Redacted,
+  ghostLibraryFolders,
+  ghostProtocolArchitecture,
+  nexusCaseStudyPreviews,
+  nexusLibraryFolders,
   projectSummaryRedacted,
 } from "~/data/assets";
 
 const root = path.resolve(__dirname, "..");
 const publicDir = path.join(root, "public");
-const all = [...new Map(folders.flatMap((f) => f.assets).map((a) => [a.id, a])).values()];
+const all = [
+  ...new Map(
+    [...folders.flatMap((f) => f.assets), ...nexusCaseStudyPreviews].map((a) => [a.id, a]),
+  ).values(),
+];
 const onDisk = (p: string) => fs.existsSync(path.join(publicDir, p));
 const served = (p: string) => fs.readFileSync(path.join(publicDir, p));
 
@@ -63,34 +71,31 @@ describe("asset registry", () => {
 });
 
 describe("personal documents", () => {
-  it("publishes the German CV as the only CV", () => {
-    expect(cv.status).toBe("published");
-    expect(all.filter((a) => /(^|-)cv(-|$)/.test(a.id)).map((a) => a.id)).toEqual(["cv-de"]);
+  it("withholds the CV and degree certificate from the public site", () => {
+    expect(cv.status).toBe("withheld");
+    expect(folders.flatMap((f) => f.assets).some((a) => a.id === cv.id)).toBe(false);
+    expect(onDisk(cv.src)).toBe(false);
+    expect(onDisk("/documents/education/licence-etudes-anglophones-strasbourg-2020.pdf")).toBe(false);
   });
 
-  it("serves the original degree certificate byte-for-byte", () => {
-    expect(degree.status).toBe("published");
-    const sha = crypto.createHash("sha256").update(served(degree.src)).digest("hex");
-    expect(sha).toBe("6de4e19490780c64cf733d43860ddf7ef5453e0694894a7484e2ca077566a735");
+  it("serves the edited NexusOS case study with its historical status", () => {
+    expect(caseStudy.src).toBe("/documents/technical-documentation/nexusos-case-study.pdf");
+    expect(caseStudy.meta.en).toContain("outdated relative to main");
+    expect(served(caseStudy.src).subarray(0, 5).toString()).toBe("%PDF-");
   });
 
-  it("shows the exact privacy notice and no preview that would reveal the certificate", () => {
-    expect(degree.notice).toBe(
-      "Privacy notice: This original degree certificate contains personal information, including date and place of birth, a diploma number, and signatures. Opening or downloading it will reveal these details.",
-    );
-    expect(degree.notice).toBe(DEGREE_PRIVACY_NOTICE);
-    expect(degree.preview).toBeUndefined();
-  });
-
-  it.each([portfolio2026Redacted, projectSummaryRedacted])("$title has the removed values gone from every layer", (asset) => {
-    expect(asset.label).toBe("Redacted copy");
-    expect(asset.src).toMatch(/-redacted\.pdf$/);
-    const plain = pdfPlainBytes(served(asset.src));
-    expect(plain).toContain("REDACTED COPY");
-    for (const gone of ["11/12/1997", "1997", "28 years", "waley7337/NexusOS", "nexusos.com"]) {
-      expect(plain.includes(gone), `${asset.src} still contains ${gone}`).toBe(false);
+  it("publishes PDFs without educational background or developer positioning", () => {
+    for (const asset of [caseStudy, portfolioSummary, implementationStatus]) {
+      const plain = pdfPlainBytes(served(asset.src));
+      for (const gone of ["Self-taught", "Software Developer", "Full-Stack"]) {
+        expect(plain.includes(gone), `${asset.src} still contains ${gone}`).toBe(false);
+      }
     }
-    expect(plain).toContain("https://nexuops.com/login");
+  });
+
+  it("withholds the project summary whose header contradicts the current positioning", () => {
+    expect(projectSummaryRedacted.status).toBe("withheld");
+    expect(onDisk(projectSummaryRedacted.src)).toBe(false);
   });
 });
 
@@ -99,9 +104,58 @@ describe("links and screenshots", () => {
     const files = [...walk(path.join(root, "src")), path.join(root, "index.html")];
     for (const f of files) {
       const text = fs.readFileSync(f, "utf8");
-      expect(text, f).not.toMatch(/github\.com\/waley7337\/nexusos/i);
+      // The NexusOS demo card links to github.com/waley7337/NexusOS, the repository the owner named.
+      // Redacted PDFs still must not contain that path. nexusos.com stays unpublished.
       expect(text, f).not.toMatch(/nexusos\.com/i);
     }
+  });
+
+  it("keeps each library on its own images and pins the Ghost Protocol architecture diagram", () => {
+    const nexusSrcs = nexusLibraryFolders.flatMap((folder) => folder.assets.map((asset) => asset.src));
+    const ghostSrcs = ghostLibraryFolders.flatMap((folder) => folder.assets.map((asset) => asset.src));
+    expect(nexusSrcs.some((src) => src.includes("ghost-protocol"))).toBe(false);
+    expect(ghostSrcs.some((src) => src.includes("/images/screenshots/") || src.includes("/images/architecture/"))).toBe(false);
+    expect(new Set(ghostSrcs).size).toBe(ghostSrcs.length);
+    expect(ghostProtocolArchitecture.map((asset) => asset.src)).toEqual([
+      "/images/ghost-protocol/system-architecture.png",
+      "/images/ghost-protocol/security-architecture.png",
+    ]);
+    const originals = fs
+      .readdirSync(path.join(publicDir, "images/ghost-protocol"))
+      .filter((name) => /\.(png|jpg)$/.test(name))
+      .sort();
+    expect(originals).toHaveLength(20);
+    const ghostImages = ghostSrcs.filter((src) => src.startsWith("/images/"));
+    expect(ghostImages.map((src) => src.split("/").pop()).sort()).toEqual(originals);
+    expect(ghostSrcs.filter((src) => !src.startsWith("/images/"))).toEqual([
+      "/documents/ghost-protocol/ghost-protocol-engineering-case-study.pdf",
+    ]);
+    expect(onDisk("/documents/ghost-protocol/ghost-protocol-engineering-case-study.pdf")).toBe(true);
+    const bytes = fs.readFileSync(path.join(publicDir, "images/ghost-protocol/system-architecture.png"));
+    expect(crypto.createHash("sha256").update(bytes).digest("hex")).toBe(
+      "26d18cc9ea19383df38c9eb3f706977daaf9d76759a0741e0cde0878998c52dd",
+    );
+    expect(onDisk("/images/ghost-protocol/system-architecture.preview.webp")).toBe(true);
+    expect(nexusLibraryFolders.map((folder) => [folder.label.en, folder.assets.length])).toEqual([
+      ["Architecture & System Design", 2],
+      ["Security & Access Control", 1],
+      ["System & interface", 16],
+      ["Project Documentation", 2],
+    ]);
+    expect(nexusLibraryFolders.every((folder) => folder.assets.length > 0)).toBe(true);
+    expect(nexusCaseStudyPreviews.map((asset) => asset.title.en)).toEqual([
+      "NexusOS — Engineering Case Study",
+      "NexusOS — Portfolio Summary",
+    ]);
+    expect(ghostLibraryFolders.map((folder) => [folder.label.en, folder.assets.length])).toEqual([
+      ["Technical Documentation", 1],
+      ["Architecture & System Design", 1],
+      ["Security & Access Control", 1],
+      ["Workflow", 2],
+      ["Web client", 4],
+      ["Interface", 12],
+    ]);
+    expect(ghostLibraryFolders.every((folder) => folder.assets.length > 0)).toBe(true);
   });
 
   it("shows current-design screenshots only; legacy originals are not served", () => {
@@ -109,5 +163,19 @@ describe("links and screenshots", () => {
     expect(fs.existsSync(path.join(publicDir, "images/screenshots/legacy"))).toBe(false);
     expect(fs.existsSync(path.join(publicDir, "images/system"))).toBe(false);
     expect(fs.readdirSync(path.join(root, "assets/screenshots/legacy")).filter((f) => f.endsWith(".png"))).toHaveLength(16);
+  });
+});
+
+describe("excluded projects", () => {
+  it("contains no NeuroSecure reference in source, public assets, page metadata or tests' fixtures", () => {
+    const roots = ["src", "public", "index.html", "vercel.json"].map((p) => path.join(process.cwd(), p));
+    const hits: string[] = [];
+    const walk = (p: string) => {
+      if (!fs.existsSync(p)) return;
+      if (fs.statSync(p).isDirectory()) return fs.readdirSync(p).forEach((f) => walk(path.join(p, f)));
+      if (/neuro\s*-?\s*secure/i.test(fs.readFileSync(p).toString("latin1"))) hits.push(p);
+    };
+    roots.forEach(walk);
+    expect(hits).toEqual([]);
   });
 });

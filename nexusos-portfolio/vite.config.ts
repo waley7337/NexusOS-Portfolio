@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { NEXUS_FRONTEND, NEXUS_SRC, PORTFOLIO_ROOT } from "./nexus.config";
+import { dispomonsterMediaApproved, privateMedia } from "./private-media";
 
 const require = createRequire(import.meta.url);
 
@@ -23,10 +24,15 @@ const SHARED_PACKAGES = [
   "@radix-ui/react-dialog",
 ];
 
+const mediaApproved = dispomonsterMediaApproved();
+
 const pkgDir = (name: string) => path.dirname(require.resolve(`${name}/package.json`));
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), privateMedia(mediaApproved)],
+  define: {
+    __DISPOMONSTER_MEDIA_APPROVED__: JSON.stringify(mediaApproved),
+  },
   resolve: {
     alias: [
       { find: /^~\//, replacement: `${path.join(PORTFOLIO_ROOT, "src")}/` },

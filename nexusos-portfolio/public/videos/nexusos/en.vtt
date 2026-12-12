@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.150 --> 00:00:09.000
+NexusOS is a multi-tenant business platform. I built identity, authorization and tenant isolation first, and product modules second.
+
+00:00:09.300 --> 00:00:17.450
+Passwords are hashed with Argon2. Sessions use short-lived JWT access tokens and refresh tokens that rotate on every use.
+
+00:00:17.750 --> 00:00:25.900
+Replaying a spent refresh token is treated as compromise: every session of that user is revoked and an audit event is written.
+
+00:00:26.200 --> 00:00:32.850
+Mission Control shows the live API and database readiness probes for the signed-in workspace.
+
+00:00:33.150 --> 00:00:39.800
+Role and permissions are reloaded from PostgreSQL on every protected request, so a revocation applies on the next request.
+
+00:00:40.100 --> 00:00:48.275
+Requests never carry a tenant ID. The company is read from the caller’s stored user record on every request.
+
+00:00:48.575 --> 00:00:56.750
+Composite foreign keys on (id, company_id) make a cross-tenant relationship impossible to store. Row-level security is planned, not implemented.
+
+00:00:57.050 --> 00:01:04.600
+The request path: CORS allowlist validated at startup, security headers, a trusted-proxy boundary and Redis-backed rate limiting.
+
+00:01:04.900 --> 00:01:12.450
+The diagram also lists what is deliberately not claimed, and residual risks such as rate limiting failing open if Redis errors.
+
+00:01:12.750 --> 00:01:19.075
+React 19 single-page app, FastAPI with async SQLAlchemy and Alembic migrations, PostgreSQL 16 and Redis 7, run with Docker Compose.
+
+00:01:19.375 --> 00:01:25.700
+Every change runs through GitHub Actions CI with pytest, Vitest and ruff before it reaches main.
+
+00:01:26.000 --> 00:01:33.200
+Each module shows whether it is operational. The interface keeps available, coming and not-yet-operational capabilities apart.
+
+00:01:33.500 --> 00:01:39.600
+Capture opens pages and actions from the keyboard. Actions appear only when their modules ship.
+
+00:01:39.900 --> 00:01:47.150
+A token-driven design system with a living style guide. This portfolio is compiled from the same NexusOS components.
+
+00:01:47.450 --> 00:01:54.000
+Both themes come from the same tokens. Workspace views in this video use demo data.
