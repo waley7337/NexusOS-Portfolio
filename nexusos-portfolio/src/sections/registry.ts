@@ -43,6 +43,18 @@ export const SECTIONS: SectionEntry[] = [
     icon: LayoutDashboard,
   },
   {
+    id: "transparency",
+    label: "About",
+    labels: { en: "About", de: "Über mich", fr: "À propos" },
+    icon: ScrollText,
+  },
+  {
+    id: "contact",
+    label: "Contact",
+    labels: { en: "Contact", de: "Kontakt", fr: "Contact" },
+    icon: Mail,
+  },
+  {
     id: "services",
     label: "Services",
     labels: { en: "Services", de: "Leistungen", fr: "Services" },
@@ -141,22 +153,10 @@ export const SECTIONS: SectionEntry[] = [
     icon: BookOpen,
   },
   {
-    id: "transparency",
-    label: "About",
-    labels: { en: "About", de: "Über mich", fr: "À propos" },
-    icon: ScrollText,
-  },
-  {
     id: "demos",
     label: "Demo access",
     labels: { en: "Demo access", de: "Demo-Zugang", fr: "Accès aux démos" },
     icon: AppWindow,
-  },
-  {
-    id: "contact",
-    label: "Contact",
-    labels: { en: "Contact", de: "Kontakt", fr: "Contact" },
-    icon: Mail,
   },
 ];
 

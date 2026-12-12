@@ -1,26 +1,26 @@
 /**
- * StarEntry — the portfolio's first room, and its stand-in for NexusOS's
- * LoginPage + AuthLayout pair.
+ * StarEntry — the portfolio's first screen.
  *
- * Nothing about the cinematic is reimplemented here. The environment is the
- * NexusOS SpaceField (mounted once in App, outside this component), the
- * timeline is lib/auth-cinematic.ts, and the trigger is the same store
- * action LoginPage calls after a successful sign-in. This component only
- * does what AuthLayout and LoginPage do around it:
+ * An identity card (name first, then role and focus) in a quiet night sky,
+ * with the owner's professional affiliations and independent projects
+ * placed around it (EntranceConstellation). The register is deliberately
+ * restrained: matte surfaces, hairline borders, one calm fade-in.
+ *
+ * The sky is the NexusOS SpaceField, mounted once in App, outside this
+ * component; entrance-constellation.css dims it and drops its coloured light
+ * volumes while it is behind this screen and during its exit (SpaceField is
+ * mounted only for those two states in the portfolio). The exit sequence is
+ * unchanged from NexusOS's LoginPage + AuthLayout pair:
  *
  *   mount     claim the space as "idle" unless a cinematic already owns it
- *   enter     armAuthEntry() → the door recedes (data-auth-stage="leaving")
- *   +380ms    swap to the portfolio — LoginPage's deferred navigate
+ *   enter     armAuthEntry() → the card recedes (data-auth-stage="leaving")
+ *   +380ms    swap to the portfolio (App sets the session flag)
  *   unmount   put the space away unless the cinematic owns it
  *
- * Under reduced motion the swap is immediate, as in LoginPage.
- *
- * Around the card, EntranceConstellation places the owner's affiliation and
- * own project as logo nodes in the sky; it fades out with the card.
+ * Under reduced motion the swap is immediate.
  */
 import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { CINEMATIC_CARD_EXIT_MS, prefersReducedMotion } from "@/lib/auth-cinematic";
 import { useUiStore } from "@/stores/ui";
 import { profile } from "~/data/profile";
@@ -54,39 +54,35 @@ export function StarEntry({ onEnter }: { onEnter: () => void }) {
   };
 
   return (
-    <div
+    <main
       className="dark auth-shell auth-page auth-world star-entry-world"
       data-auth-stage={immersing ? "leaving" : "idle"}
       data-testid="star-entry"
     >
-      <EntranceConstellation />
-      <div className="auth-column">
-        <div className="auth-identity">
-          <img
-            className="nexusos-wordmark-img"
-            src="/brand/nexusos-wordmark.png"
-            alt="NexusOS"
-            width={196}
-            height={30}
-            draggable={false}
-          />
-          <p className="auth-tagline">{t(ui.portfolioWord)}</p>
-        </div>
-
+      <EntranceConstellation>
         <div className="auth-panel">
-          <div className="auth-surface">
-            <p className="eyebrow">{t(profile.role)}</p>
-            <h1 className="mt-3 text-h1">{profile.name}</h1>
-            <p className="mt-1.5 text-body text-muted-foreground">{t(profile.focus)}</p>
-            <p className="mt-5 text-small leading-relaxed text-muted-foreground">{t(profile.pitch)}</p>
-            <Button className="mt-7 w-full" size="lg" onClick={enter} disabled={immersing} autoFocus>
-              {t(ui.enterPortfolio)}
-              <ArrowRight aria-hidden="true" />
-            </Button>
+          <div className="se-card">
+            <h1 className="se-card__name">{profile.name}</h1>
+            <p className="se-card__role">{t(ui.entranceRole)}</p>
+            <p className="se-card__focus">
+              {t(ui.entranceFocus)
+                .split(" · ")
+                .map((item, i) => (
+                  <span key={item}>
+                    {i > 0 ? <span className="se-card__sep"> · </span> : null}
+                    <span className="se-card__focus-item">{item}</span>
+                  </span>
+                ))}
+            </p>
+            <hr className="se-card__rule" />
+            <p className="se-card__intro">{t(profile.availability)}</p>
+            <button type="button" className="se-cta" onClick={enter} disabled={immersing}>
+              <span>{t(ui.entranceCta)}</span>
+              <ArrowRight className="se-cta__arrow" aria-hidden="true" />
+            </button>
           </div>
-          <p className="text-machine mt-5 text-center">{t(ui.builtOnDesignSystem)}</p>
         </div>
-      </div>
-    </div>
+      </EntranceConstellation>
+    </main>
   );
 }
