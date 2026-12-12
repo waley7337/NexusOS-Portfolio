@@ -1,0 +1,280 @@
+/* ================================================================
+   Entrance constellation (StarEntry).
+
+   Desktop (>= 1200px): logo nodes float in the sky around the card,
+   tied to it by faint lines. Narrower: one static row under the card,
+   no lines. Only opacity and transform animate.
+
+   Timeline, relative to mount (the sky itself fades in over 1400ms):
+     380ms+   lines resolve, staggered
+     620ms+   nodes rise in, staggered 180ms
+     after    slow drift, a few px, per-node period
+   Exit: the whole layer fades with the card (260ms, as .auth-panel).
+   ================================================================ */
+
+.star-entry-world .se-constellation {
+  transition: opacity 260ms var(--ease-standard, ease);
+}
+.star-entry-world[data-auth-stage="leaving"] .se-constellation {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.se-nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.se-node__in {
+  animation: se-node-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(620ms + var(--se-i, 0) * 180ms);
+}
+@keyframes se-node-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.94);
+  }
+}
+
+.se-node__drift {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.se-node__halo {
+  position: absolute;
+  left: 50%;
+  top: var(--se-halo-y, 28px);
+  width: var(--se-halo, 150px);
+  height: var(--se-halo, 150px);
+  margin: calc(var(--se-halo, 150px) / -2) 0 0 calc(var(--se-halo, 150px) / -2);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--se-glow) / var(--se-glow-a, 0.2)),
+    rgb(var(--se-glow) / 0.07) 45%,
+    transparent 100%
+  );
+  z-index: -1;
+}
+
+.se-node__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--se-logo-h, 56px);
+}
+.se-node__logo {
+  display: block;
+  width: auto;
+  height: var(--se-logo-h, 56px);
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.se-node__caption {
+  margin: 0.85rem 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  line-height: 1.3;
+}
+.se-node__name {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: hsl(var(--foreground) / 0.82);
+}
+.se-node__role {
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  color: hsl(var(--muted-foreground) / 0.9);
+}
+
+/* Per-brand glow tint and logo size. */
+.se-node--applify {
+  --se-x: calc(-1 * clamp(330px, 24vw, 560px));
+  --se-y: calc(-1 * clamp(120px, 17vh, 220px));
+  --se-glow: 242 40 40;
+  --se-logo-h: 54px;
+}
+.se-node--ghost {
+  --se-x: clamp(340px, 25vw, 580px);
+  --se-y: calc(-1 * clamp(40px, 8vh, 110px));
+  --se-glow: 110 240 80;
+  --se-logo-h: 62px;
+}
+.se-node--etas {
+  --se-x: calc(-1 * clamp(310px, 22vw, 500px));
+  --se-y: clamp(130px, 20vh, 250px);
+  /* Cool white: lifts the navy ring of the mark off the dark sky. */
+  --se-glow: 200 214 255;
+  --se-glow-a: 0.26;
+  --se-logo-h: 44px;
+}
+
+/* ---------------- Desktop: nodes in the sky ---------------- */
+@media (min-width: 1200px) {
+  .se-constellation {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .se-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .se-line line {
+    stroke-width: 1;
+    shape-rendering: geometricPrecision;
+  }
+  .se-line__dot {
+    fill: rgb(170 196 255 / 0.55);
+  }
+  .se-line {
+    animation: se-fade-in 1600ms var(--ease-standard, ease) both;
+    animation-delay: calc(380ms + var(--se-i, 0) * 120ms);
+  }
+  .se-node {
+    position: absolute;
+    /* Placed relative to the card (the page centre), not the viewport edge,
+       so the nodes stay in the negative space from 1200px to 2560px+. */
+    left: calc(50% + var(--se-x));
+    top: calc(50% + var(--se-y));
+    width: 13rem;
+    margin-left: -6.5rem;
+    /* Anchor the logo centre (not the caption) on the line endpoint. */
+    margin-top: calc(var(--se-logo-h) / -2);
+    pointer-events: auto;
+  }
+  .se-node__drift {
+    animation: se-drift var(--se-period, 11s) ease-in-out infinite alternate;
+    animation-delay: calc(var(--se-i, 0) * -3.7s);
+  }
+  .se-node__halo {
+    top: calc(var(--se-logo-h) / 2);
+  }
+
+  /* Depth: farther nodes are dimmer, drift less and sit smaller (logo
+     heights above); no scale transform, so captions stay pixel-crisp. */
+  .se-node--applify .se-node__drift {
+    --se-period: 12s;
+    --se-dx: 3px;
+    --se-dy: -5px;
+  }
+  .se-node--ghost .se-node__drift {
+    --se-period: 14s;
+    --se-dx: -4px;
+    --se-dy: 4px;
+  }
+  .se-node--ghost {
+    opacity: 0.94;
+  }
+  .se-node--etas .se-node__drift {
+    --se-period: 10s;
+    --se-dx: 2px;
+    --se-dy: -3px;
+  }
+  .se-node--etas {
+    opacity: 0.88;
+  }
+}
+
+@keyframes se-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes se-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--se-dx, 2px), var(--se-dy, -4px), 0);
+  }
+}
+
+/* ---------------- Below 1200px: one row under the card ---------------- */
+@media (max-width: 1199.98px) {
+  .star-entry-world {
+    align-content: center;
+    row-gap: clamp(1.75rem, 4.5vh, 2.75rem);
+  }
+  .se-constellation {
+    position: relative;
+    z-index: 1;
+    order: 2;
+    width: 100%;
+    max-width: 34rem;
+  }
+  .se-lines {
+    display: none;
+  }
+  .se-nodes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-items: start;
+  }
+  .se-node {
+    min-width: 0;
+  }
+  .se-node__drift {
+    /* A row of logos with captions; give each mark the same box height. */
+    padding-top: 0.25rem;
+  }
+  .se-node__logo {
+    height: calc(var(--se-logo-h) * 0.62);
+  }
+  .se-node__mark {
+    height: 2.75rem;
+  }
+  .se-node__halo {
+    --se-halo: 96px;
+    top: calc(1.375rem + 0.25rem);
+  }
+  .se-node__caption {
+    margin-top: 0.6rem;
+  }
+  .se-node__name {
+    font-size: 0.6875rem;
+  }
+  .se-node__role {
+    font-size: 0.625rem;
+  }
+}
+
+@media (max-width: 1199.98px) and (min-width: 641px) {
+  .se-node__mark {
+    height: 3.25rem;
+  }
+  .se-node__logo {
+    height: calc(var(--se-logo-h) * 0.78);
+  }
+  .se-node__halo {
+    --se-halo: 120px;
+    top: calc(1.625rem + 0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-node__in,
+  .se-node__drift,
+  .se-line {
+    animation: none !important;
+  }
+  .star-entry-world .se-constellation {
+    transition: opacity 160ms linear;
+  }
+}

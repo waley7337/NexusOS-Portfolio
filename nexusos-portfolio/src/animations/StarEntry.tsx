@@ -14,6 +14,9 @@
  *   unmount   put the space away unless the cinematic owns it
  *
  * Under reduced motion the swap is immediate, as in LoginPage.
+ *
+ * Around the card, EntranceConstellation places the owner's affiliation and
+ * own project as logo nodes in the sky; it fades out with the card.
  */
 import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
@@ -23,6 +26,8 @@ import { useUiStore } from "@/stores/ui";
 import { profile } from "~/data/profile";
 import { usePick } from "~/i18n/language";
 import { ui } from "~/i18n/ui";
+import { EntranceConstellation } from "~/animations/EntranceConstellation";
+import "~/animations/entrance-constellation.css";
 
 export function StarEntry({ onEnter }: { onEnter: () => void }) {
   const t = usePick();
@@ -50,10 +55,11 @@ export function StarEntry({ onEnter }: { onEnter: () => void }) {
 
   return (
     <div
-      className="dark auth-shell auth-page auth-world"
+      className="dark auth-shell auth-page auth-world star-entry-world"
       data-auth-stage={immersing ? "leaving" : "idle"}
       data-testid="star-entry"
     >
+      <EntranceConstellation />
       <div className="auth-column">
         <div className="auth-identity">
           <img

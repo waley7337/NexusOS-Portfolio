@@ -67,8 +67,7 @@
    does not scroll — main does — so an inset layer here stays viewport-wide
    while the library moves. isolation on the chassis keeps z-index:-1 above
    that fill and under the nav and page; a negative index without that
-   isolation would disappear behind the document background. isolation here
-   contains the scanlines' z-index:6 inside the network.
+   isolation would disappear behind the document background.
    Atmosphere stays the globals.css wash; this rule does not repaint it. */
 .app-shell-frame > .chassis {
   position: relative;
@@ -97,7 +96,6 @@
   width: 100%;
   height: 100%;
 }
-.scanlines{position:absolute;inset:0;pointer-events:none;z-index:6;background:repeating-linear-gradient(to bottom,transparent,transparent 3px,rgba(0,0,0,.07) 3px,rgba(0,0,0,.07) 4px);opacity:.35}
 
 /* Shared motion. 200ms sits in the 150–250ms range. Only transform and opacity
    travel; reduced motion drops the travel and keeps controls in place. */
@@ -121,7 +119,7 @@
     animation: portfolio-rise 220ms var(--ease-premium) 120ms both;
   }
   .portfolio-lift {
-    transition: transform 200ms var(--ease-premium), box-shadow 200ms var(--ease-premium), border-color 200ms var(--ease-premium);
+    transition: background-color 200ms var(--ease-premium), border-color 200ms var(--ease-premium);
   }
   .app-stage :is(a, button).rounded-btn,
   .app-stage .portfolio-press {
@@ -138,15 +136,15 @@
   height: 2.25rem;
   border-radius: 0.5rem;
   background: hsl(var(--primary) / 0.1);
-  box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.22);
   opacity: 0;
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
+  /* Hover is a quiet material change: hairline and fill step up one
+     role. No travel, no glow, no edge light. */
   .portfolio-main .portfolio-lift:hover {
-    transform: translateY(-2px);
     border-color: var(--line-strong);
-    box-shadow: var(--shadow-lift);
+    background-color: hsl(var(--surface-3));
   }
   .app-stage :is(a, button).rounded-btn:active,
   .app-stage .portfolio-press:active {
@@ -156,26 +154,6 @@
 .app-stage :is(a, button).rounded-btn,
 .app-stage .portfolio-press {
   position: relative;
-  overflow: hidden;
-}
-.app-stage :is(a, button).rounded-btn::after,
-.app-stage .portfolio-press::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(105deg, transparent 32%, rgb(255 255 255 / 0.045) 50%, transparent 68%);
-  transform: translateX(-130%);
-  opacity: 0;
-  pointer-events: none;
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .app-stage :is(a, button).rounded-btn:hover::after,
-  .app-stage .portfolio-press:hover::after {
-    opacity: 1;
-    transform: translateX(130%);
-    transition: transform 220ms var(--ease-premium), opacity 220ms var(--ease-premium);
-  }
 }
 @keyframes portfolio-rise {
   from { opacity: 0; transform: translateY(8px); }
@@ -187,9 +165,7 @@
   .contact-cta,
   .contact-note,
   .app-stage :is(a, button).rounded-btn,
-  .app-stage .portfolio-press,
-  .app-stage :is(a, button).rounded-btn::after,
-  .app-stage .portfolio-press::after {
+  .app-stage .portfolio-press {
     transition: none;
     animation: none;
   }

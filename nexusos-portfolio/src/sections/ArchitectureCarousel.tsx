@@ -1,18 +1,61 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { Minus, Plus, RotateCcw, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { AssetActions } from "~/components/AssetPreviewDialog";
 import { blockPreviewGesture } from "~/components/previewGuard";
 import type { Asset } from "~/data/assets";
 import { usePick, usePortfolioLanguage } from "~/i18n/language";
+import { l10n, type PortfolioLanguage } from "~/i18n/l10n";
 import { inspectName, nextControlName, previousControlName, ui } from "~/i18n/ui";
+import "~/styles/dispomonster-carousel.css";
+
+/** Implementation state of what a diagram shows. Proposed work is never shown as built. */
+export type DiagramStatusTone = "implemented" | "verified" | "proposed";
 
 export interface ArchitectureDiagram {
   asset: Asset;
   label: string;
   copy: string;
+  /** Optional badge stating whether the diagram shows built, verified or proposed work. */
+  status?: { tone: DiagramStatusTone; label: string };
+}
+
+const STATUS_VARIANT = { implemented: "accent", verified: "success", proposed: "warning" } as const;
+
+const carouselText = {
+  choose: l10n("Choose a diagram", "Diagramm auswählen", "Choisir un schéma"),
+  position: l10n("Diagram {n} of {count}", "Diagramm {n} von {count}", "Schéma {n} sur {count}"),
+  show: l10n("Show diagram {n}: {title}", "Diagramm {n} anzeigen: {title}", "Afficher le schéma {n} : {title}"),
+  zoomIn: l10n("Zoom in", "Vergrößern", "Zoom avant"),
+  zoomOut: l10n("Zoom out", "Verkleinern", "Zoom arrière"),
+  zoomReset: l10n("Reset zoom", "Zoom zurücksetzen", "Réinitialiser le zoom"),
+  zoomHint: l10n(
+    "Scroll, pinch or use + and − to zoom; drag to pan; double-click to reset.",
+    "Zum Zoomen scrollen, mit zwei Fingern ziehen oder + und − drücken; zum Verschieben ziehen; Doppelklick setzt zurück.",
+    "Faites défiler, pincez ou utilisez + et − pour zoomer ; faites glisser pour déplacer ; double-cliquez pour réinitialiser.",
+  ),
+};
+
+function fill(template: string, values: Record<string, string | number>) {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
+}
+
+function pad(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+function positionName(n: number, count: number, language: PortfolioLanguage) {
+  return fill(carouselText.position[language], { n, count });
+}
+
+function StatusBadge({ status }: { status: NonNullable<ArchitectureDiagram["status"]> }) {
+  return (
+    <Badge variant={STATUS_VARIANT[status.tone]} data-status={status.tone} data-testid="diagram-status">
+      {status.label}
+    </Badge>
+  );
 }
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -64,10 +107,19 @@ function clamp(n: number, min: number, max: number) {
 export function ArchitectureCarousel({
   diagrams,
   controlLabel = "architecture diagram",
+  className,
+  indicators = false,
+  zoomControls = false,
 }: {
   diagrams: ArchitectureDiagram[];
   /** Accessible name for the previous and next controls. Defaults keep the architecture tests stable. */
   controlLabel?: string;
+  /** Scopes a project identity (accent colours) to this instance and its fullscreen viewer. */
+  className?: string;
+  /** Adds a slide counter and indicator dots. */
+  indicators?: boolean;
+  /** Adds zoom buttons, + and − keys, and swipe between diagrams in the fullscreen viewer. */
+  zoomControls?: boolean;
 }) {
   const { language } = usePortfolioLanguage();
   const t = usePick();
@@ -156,7 +208,7 @@ export function ArchitectureCarousel({
 
   return (
     <div
-      className="grid items-center gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"
+      className={["grid items-center gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]", className].filter(Boolean).join(" ")}
       onKeyDown={onKeyDown}
     >
       <div
@@ -182,6 +234,7 @@ export function ArchitectureCarousel({
               data-tilt={String(tilt)}
               data-preview-guard="true"
               aria-label={inspectName(t(diagram.asset.title), language)}
+              data-status={diagram.status?.tone}
               aria-current={i === index ? "true" : undefined}
               onContextMenu={blockPreviewGesture}
               onDragStart={blockPreviewGesture}
@@ -206,14 +259,21 @@ export function ArchitectureCarousel({
             const active = index === i;
             return (
               <div key={diagram.asset.id} className="arch-caption space-y-2" data-active={active ? "true" : "false"} aria-hidden={active ? undefined : true}>
-                <p className="eyebrow">{diagram.label}</p>
+                {diagram.status ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="eyebrow">{diagram.label}</p>
+                    <StatusBadge status={diagram.status} />
+                  </div>
+                ) : (
+                  <p className="eyebrow">{diagram.label}</p>
+                )}
                 <h3 className="text-h2">{t(diagram.asset.title)}</h3>
                 <p className="text-body text-muted-foreground">{diagram.copy}</p>
               </div>
             );
           })}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             className={buttonVariants({ variant: "outline", size: "sm" })}
@@ -230,12 +290,41 @@ export function ArchitectureCarousel({
           >
             {t(ui.next)}
           </button>
+          {indicators && (
+            <p className="arch-counter text-machine" aria-live="polite" aria-atomic="true" data-testid="diagram-counter">
+              <span aria-hidden="true">
+                {pad(index + 1)} / {pad(count)}
+              </span>
+              <span className="sr-only">{positionName(index + 1, count, language)}</span>
+            </p>
+          )}
         </div>
+        {indicators && (
+          <div className="arch-dots" role="group" aria-label={t(carouselText.choose)}>
+            {diagrams.map((diagram, i) => (
+              <button
+                key={diagram.asset.id}
+                type="button"
+                className="arch-dot focus-ring"
+                data-active={i === index ? "true" : "false"}
+                data-status={diagram.status?.tone}
+                aria-label={fill(carouselText.show[language], { n: i + 1, title: t(diagram.asset.title) })}
+                aria-current={i === index ? "true" : undefined}
+                onClick={() => goTo(i)}
+              >
+                <span aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {inspect !== null && (
         <InspectView
           diagram={diagrams[inspect]}
+          className={className}
+          position={indicators ? { n: inspect + 1, count } : undefined}
+          zoomControls={zoomControls}
           reduced={reduced || mobile}
           lite={mobile}
           src={loaded[diagrams[inspect].asset.id] ? diagrams[inspect].asset.src : diagrams[inspect].asset.preview ?? diagrams[inspect].asset.src}
@@ -253,6 +342,9 @@ export function ArchitectureCarousel({
 
 function InspectView({
   diagram,
+  className,
+  position,
+  zoomControls,
   reduced,
   lite,
   src,
@@ -261,6 +353,9 @@ function InspectView({
   onStep,
 }: {
   diagram: ArchitectureDiagram;
+  className?: string;
+  position?: { n: number; count: number };
+  zoomControls: boolean;
   reduced: boolean;
   lite: boolean;
   src: string;
@@ -269,6 +364,7 @@ function InspectView({
   onStep: (dir: number) => void;
 }) {
   const t = usePick();
+  const { language } = usePortfolioLanguage();
   const rootRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const canFly = !reduced && typeof requestAnimationFrame === "function";
@@ -281,6 +377,14 @@ function InspectView({
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ dist: number; scale: number } | null>(null);
   const pan = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const zoomControlsRef = useRef(zoomControls);
+  zoomControlsRef.current = zoomControls;
+  const zoomBy = (factor: number) =>
+    setView((v) => {
+      const scale = clamp(v.scale * factor, 1, 4);
+      return scale <= 1 ? { scale: 1, x: 0, y: 0 } : { ...v, scale };
+    });
 
   useEffect(() => {
     const card = cardRef.current;
@@ -349,7 +453,7 @@ function InspectView({
       [...root.querySelectorAll<HTMLElement>("button, [href], [tabindex]:not([tabindex='-1'])")].filter(
         (el) => !el.hasAttribute("disabled"),
       );
-    const timer = window.setTimeout(() => focusable()[0]?.focus(), 0);
+    const timer = window.setTimeout(() => (root.querySelector<HTMLElement>("[data-autofocus]") ?? focusable()[0])?.focus(), 0);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -366,6 +470,12 @@ function InspectView({
         e.preventDefault();
         setView({ scale: 1, x: 0, y: 0 });
         onStepRef.current(-1);
+        return;
+      }
+      if (zoomControlsRef.current && (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "0")) {
+        e.preventDefault();
+        if (e.key === "0") setView({ scale: 1, x: 0, y: 0 });
+        else zoomBy(e.key === "-" ? 1 / 1.5 : 1.5);
         return;
       }
       if (e.key !== "Tab") return;
@@ -403,11 +513,15 @@ function InspectView({
   const onZoomPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     e.currentTarget.setPointerCapture(e.pointerId);
-    if (pointers.current.size === 1) pan.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+    if (pointers.current.size === 1) {
+      pan.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+      swipe.current = view.scale <= 1 ? { x: e.clientX, y: e.clientY } : null;
+    }
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
       pinch.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), scale: view.scale };
       pan.current = null;
+      swipe.current = null;
     }
   };
   const onZoomPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -429,13 +543,26 @@ function InspectView({
     }
   };
   const onZoomPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const start = swipe.current;
+    if (zoomControls && start && e.type === "pointerup" && pointers.current.size === 1 && view.scale <= 1) {
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        swipe.current = null;
+        pointers.current.delete(e.pointerId);
+        pan.current = null;
+        onStep(dx < 0 ? 1 : -1);
+        return;
+      }
+    }
+    if (pointers.current.size <= 1) swipe.current = null;
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) pinch.current = null;
     if (pointers.current.size === 0) pan.current = null;
   };
 
   return createPortal(
-    <div ref={rootRef} className="arch-inspect" data-lite={lite ? "true" : "false"} data-reduced={reduced ? "true" : "false"}>
+    <div ref={rootRef} className={["arch-inspect", className].filter(Boolean).join(" ")} data-lite={lite ? "true" : "false"} data-reduced={reduced ? "true" : "false"}>
       <div className="arch-scrim" data-testid="architecture-lightbox-scrim" onClick={requestClose} />
       <div
         ref={cardRef}
@@ -448,12 +575,31 @@ function InspectView({
         <div className="arch-flight-bar">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <p className="text-h4">{t(diagram.asset.title)}</p>
+            {diagram.status && <StatusBadge status={diagram.status} />}
             <Badge>{t(diagram.asset.meta)}</Badge>
           </div>
-          <button type="button" className={buttonVariants({ variant: "secondary", size: "sm" })} onClick={requestClose}>
-            <X aria-hidden="true" />
-            {t(ui.close)}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {zoomControls && (
+              <div className="arch-zoom-controls" role="group" aria-label={t(carouselText.zoomHint)}>
+                <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} aria-label={t(carouselText.zoomOut)} disabled={view.scale <= 1} onClick={() => zoomBy(1 / 1.5)}>
+                  <Minus aria-hidden="true" />
+                </button>
+                <span className="arch-zoom-level text-machine" aria-live="polite" data-testid="zoom-level">
+                  {Math.round(view.scale * 100)}%
+                </span>
+                <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} aria-label={t(carouselText.zoomIn)} disabled={view.scale >= 4} onClick={() => zoomBy(1.5)}>
+                  <Plus aria-hidden="true" />
+                </button>
+                <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} aria-label={t(carouselText.zoomReset)} disabled={view.scale <= 1} onClick={() => setView({ scale: 1, x: 0, y: 0 })}>
+                  <RotateCcw aria-hidden="true" />
+                </button>
+              </div>
+            )}
+            <button type="button" className={buttonVariants({ variant: "secondary", size: "sm" })} onClick={requestClose} data-autofocus>
+              <X aria-hidden="true" />
+              {t(ui.close)}
+            </button>
+          </div>
         </div>
         <div
           className="arch-zoom preview-guard"
@@ -482,6 +628,14 @@ function InspectView({
           <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={() => onStep(-1)}>
             {t(ui.previousDiagram)}
           </button>
+          {position && (
+            <p className="text-machine" aria-live="polite">
+              <span aria-hidden="true">
+                {pad(position.n)} / {pad(position.count)}
+              </span>
+              <span className="sr-only">{positionName(position.n, position.count, language)}</span>
+            </p>
+          )}
           <button type="button" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={() => onStep(1)}>
             {t(ui.nextDiagram)}
           </button>

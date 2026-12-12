@@ -347,3 +347,83 @@ export const dispoGlance: CaseStudyGlance = {
     "Un système en production livré au fil de répétitions, d’une étape documentée de sauvegarde et restauration et de voies de retour éprouvées, où chaque affirmation de maturité repose sur un contrôle réellement exécuté.",
   ),
 };
+
+export type DiagramStatus = "implemented" | "verified" | "proposed";
+
+/**
+ * Badge wording for the architecture diagrams. "Verified" is used only where
+ * the areas above record an executed check for what the diagram shows.
+ */
+export const diagramStatusLabels: Record<DiagramStatus, L10n<string>> = {
+  implemented: l10n("Implemented", "Umgesetzt", "En place"),
+  verified: l10n("Verified", "Verifiziert", "Vérifié"),
+  proposed: l10n("Proposed — not implemented", "Vorgeschlagen — nicht umgesetzt", "Proposé — non mis en œuvre"),
+};
+
+export type ArchitectureSlide = {
+  /** File name under /images/dispomonster/architecture/ (PNG, 2560 × 1440). */
+  id: string;
+  status: DiagramStatus;
+  label: L10n<string>;
+  title: L10n<string>;
+  description: L10n<string>;
+};
+
+/** One slide per diagram, written only from the facts recorded above. */
+export const architectureSlides: ArchitectureSlide[] = [
+  {
+    id: "system-architecture",
+    status: "implemented",
+    label: l10n("System", "System", "Système"),
+    title: l10n("System architecture", "Systemarchitektur", "Architecture du système"),
+    description: l10n(
+      "The server-rendered SvelteKit frontend and the Rust API (Axum, sqlx) are served from one origin behind a reverse proxy, on PostgreSQL with a durable job queue in the database and an append-only audit log. The request context is derived on the server, never from client input, and frontend types are generated from the Rust types; CI fails when they are out of date.",
+      "Das server-gerenderte SvelteKit-Frontend und die Rust-API (Axum, sqlx) laufen über einen Origin hinter einem Reverse Proxy, auf PostgreSQL mit dauerhafter Job-Queue in der Datenbank und einem nur anfügbaren Audit-Log. Der Anfragekontext entsteht auf dem Server, nie aus Client-Eingaben, und die Frontend-Typen werden aus den Rust-Typen generiert; die CI schlägt fehl, wenn sie veraltet sind.",
+      "Le frontend SvelteKit rendu côté serveur et l’API Rust (Axum, sqlx) sont servis depuis une seule origine derrière un reverse proxy, sur PostgreSQL avec une file de tâches durable en base et un journal d’audit en ajout seul. Le contexte de requête est établi côté serveur, jamais à partir des entrées client, et les types du frontend sont générés à partir des types Rust ; la CI échoue s’ils sont obsolètes.",
+    ),
+  },
+  {
+    id: "security-architecture-implemented",
+    status: "verified",
+    label: l10n("Security · in place", "Sicherheit · umgesetzt", "Sécurité · en place"),
+    title: l10n("Security architecture: implemented", "Sicherheitsarchitektur: umgesetzt", "Architecture de sécurité : en place"),
+    description: l10n(
+      "Staff and freelancers have separate identities, sessions and cookies, and the request context can only be created by server code, enforced at compile time. Argon2id passwords, opaque session tokens stored server-side only as SHA-256 digests, origin-based CSRF refusal, HMAC-keyed rate limits, AES-256-GCM for queued mail and fail-closed malware scanning. Evidence: compile-fail doctests, and acceptance checks that refuse each session type on the other’s routes.",
+      "Mitarbeitende und Freelancer haben getrennte Identitäten, Sitzungen und Cookies, und der Anfragekontext kann nur im Servercode entstehen, zur Compile-Zeit erzwungen. Argon2id-Passwörter, opake Sitzungstokens, serverseitig nur als SHA-256-Digest gespeichert, CSRF-Abwehr über den Origin, HMAC-basierte Rate-Limits, AES-256-GCM für ausgehende Mails und Malware-Scan mit Fail-Closed. Nachweis: Compile-Fail-Doctests und Abnahmetests, die jeden Sitzungstyp auf den Routen des anderen abweisen.",
+      "Personnel interne et freelances ont des identités, sessions et cookies distincts, et le contexte de requête ne peut être créé que par le code serveur, garanti à la compilation. Mots de passe en Argon2id, jetons de session opaques conservés côté serveur en empreinte SHA-256 uniquement, refus CSRF par l’origine, limitation de débit à clé HMAC, AES-256-GCM pour les e-mails en file et analyse antivirus fail-closed. Preuve : doctests de non-compilation et tests de recette qui refusent chaque type de session sur les routes de l’autre.",
+    ),
+  },
+  {
+    id: "security-architecture-proposed",
+    status: "proposed",
+    label: l10n("Security · proposed", "Sicherheit · Vorschlag", "Sécurité · proposition"),
+    title: l10n("Security architecture: proposed, not implemented", "Sicherheitsarchitektur: vorgeschlagen, nicht umgesetzt", "Architecture de sécurité : proposée, non mise en œuvre"),
+    description: l10n(
+      "A target state, not the current system. It proposes automated, encrypted off-site backups, scheduled restore drills with recorded recovery times, and monitoring and alerting on availability and errors. None of these is in place yet and no production restore drill has been recorded, so disaster recovery is not claimed.",
+      "Ein Zielzustand, nicht das aktuelle System. Vorgeschlagen werden automatische, verschlüsselte externe Backups, regelmäßige Wiederherstellungsübungen mit dokumentierten Wiederherstellungszeiten sowie Monitoring und Alarmierung für Verfügbarkeit und Fehler. Nichts davon ist bisher umgesetzt, und eine Wiederherstellungsübung in Produktion ist nicht dokumentiert; Disaster Recovery wird daher nicht beansprucht.",
+      "Un état cible, pas le système actuel. Il propose des sauvegardes externes automatisées et chiffrées, des exercices de restauration planifiés avec temps de reprise consignés, ainsi qu’une supervision avec alertes sur la disponibilité et les erreurs. Rien de cela n’est encore en place et aucun exercice de restauration en production n’est consigné : la reprise après sinistre n’est donc pas revendiquée.",
+    ),
+  },
+  {
+    id: "availability-pipeline",
+    status: "implemented",
+    label: l10n("Availability", "Verfügbarkeit", "Disponibilité"),
+    title: l10n("Availability computation", "Berechnung der Verfügbarkeit", "Calcul de la disponibilité"),
+    description: l10n(
+      "Availability is computed on the server in one fixed order: working hours, minus absences including recurring series, plus time given back on a single date, minus confirmed bookings last, so restoring time can never free a booked slot. Times are stored as wall-clock values in the freelancer’s IANA time zone; non-existent spring-forward times are rejected and ambiguous autumn times resolve to the earlier instant.",
+      "Verfügbarkeit wird auf dem Server in fester Reihenfolge berechnet: Arbeitszeit, minus Abwesenheiten inklusive Serien, plus zurückgegebene Zeit an einem Datum, minus bestätigte Buchungen zuletzt. So kann zurückgegebene Zeit nie einen gebuchten Termin freigeben. Zeiten werden als lokale Uhrzeit in der IANA-Zeitzone des Freelancers gespeichert; nicht existierende Zeiten bei der Sommerzeitumstellung werden abgelehnt, doppelte Herbstzeiten auf den früheren Zeitpunkt aufgelöst.",
+      "La disponibilité est calculée sur le serveur dans un ordre fixe : horaires, moins absences séries comprises, plus temps rendu sur une date, moins réservations confirmées en dernier ; rendre du temps ne peut donc jamais libérer un créneau réservé. Les heures sont stockées en heure locale dans le fuseau IANA du freelance ; les heures inexistantes au passage à l’heure d’été sont refusées et les heures ambiguës d’automne prennent l’instant le plus tôt.",
+    ),
+  },
+  {
+    id: "migration-strategy",
+    status: "verified",
+    label: l10n("Migrations", "Migrationen", "Migrations"),
+    title: l10n("Expand–contract migration strategy", "Expand–Contract-Migrationsstrategie", "Stratégie de migration expand–contract"),
+    description: l10n(
+      "A release only adds structure: new constraints are added NOT VALID and validated without blocking writes, migrations run as a separate job before the API, and tightening ships in a later release. Rollback scripts that would lose data raise an error instead. Evidence: in rehearsal an N−1 bridge image served the newer schema, and the bridge release suite passed 683 of 683.",
+      "Ein Release fügt nur Struktur hinzu: Neue Constraints kommen als NOT VALID und werden ohne Schreibsperre validiert, Migrationen laufen als eigener Job vor der API, Verschärfungen folgen in einem späteren Release. Rollback-Skripte, die Daten verlieren würden, brechen mit Fehler ab. Nachweis: Im Probelauf bediente ein N−1-Bridge-Image das neuere Schema, und die Bridge-Suite bestand 683 von 683.",
+      "Une version ne fait qu’ajouter de la structure : les nouvelles contraintes arrivent NOT VALID et sont validées sans bloquer les écritures, les migrations tournent comme tâche distincte avant l’API, et le resserrement arrive dans une version ultérieure. Les scripts de retour arrière qui perdraient des données échouent. Preuve : en répétition, une image passerelle N−1 a servi le nouveau schéma, et la suite de l’image passerelle a validé 683 tests sur 683.",
+    ),
+  },
+];

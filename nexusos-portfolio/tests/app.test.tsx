@@ -236,13 +236,38 @@ describe("App", () => {
     expect(container.querySelector('a[href^="mailto:"], a[href^="tel:"]')).toBeNull();
     expect(container.textContent).not.toContain(profile.email);
     expect(container.textContent).not.toContain(profile.phone);
+    expect(container.textContent).not.toMatch(/@applify\.at|@etas\.at/);
     expect(screen.getAllByRole("link", { name: "Message me on Upwork" })[0]).toHaveAttribute("href", "#contact");
+    expect(container.querySelector('a[href="https://github.com/waley7337"]')).toBeNull();
     cleanup();
     window.history.replaceState(null, "", "/?view=full#contact");
+    const stillUpwork = render(<App />);
+    expect(stillUpwork.container.querySelector('a[href^="mailto:"]')).toBeNull();
+    cleanup();
+    window.sessionStorage.clear();
+    window.history.replaceState(null, "", "/#contact");
     const full = render(<App />);
     expect(full.container.querySelector(`a[href^="mailto:${profile.email}"]`)).not.toBeNull();
     window.sessionStorage.clear();
     window.history.replaceState(null, "", "/");
+  });
+
+  it("separates the personal contact from professional affiliations, with copy controls", async () => {
+    window.sessionStorage.clear();
+    window.history.replaceState(null, "", "/#contact");
+    render(<App />);
+    const independent = within(screen.getByTestId("contact-independent"));
+    const orgs = within(screen.getByTestId("contact-affiliations"));
+    expect(independent.getByTestId("contact-personal-email")).toHaveAttribute("href", `mailto:${profile.email}`);
+    expect(orgs.getByTestId("contact-email-applify")).toHaveAttribute("href", "mailto:waley.elnagdi@applify.at");
+    expect(orgs.getByTestId("contact-email-etas")).toHaveAttribute("href", "mailto:waley.elnagdi@etas.at");
+    expect(orgs.getByRole("img", { name: "Applify GmbH logo" })).toBeInTheDocument();
+    expect(orgs.getByRole("img", { name: "ETAS High-Tech Systems GmbH logo" })).toBeInTheDocument();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    fireEvent.click(orgs.getByRole("button", { name: "Copy email address waley.elnagdi@applify.at" }));
+    expect(writeText).toHaveBeenCalledWith("waley.elnagdi@applify.at");
+    expect(await orgs.findByText("Copied")).toBeInTheDocument();
   });
 
   it("keeps nav tabs in the same order as the page sections", () => {

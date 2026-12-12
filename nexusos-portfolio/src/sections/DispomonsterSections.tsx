@@ -2,7 +2,7 @@ import { ArrowDown, ArrowRight, Lock, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Row, RowGroup, Ticks } from "@/components/ui/structure";
+import { Row, RowGroup } from "@/components/ui/structure";
 import { CaseStudyGlance } from "~/components/CaseStudyGlance";
 import { ProjectOverviewBand } from "~/components/ProjectOverviewBand";
 import { ProjectProgress } from "~/components/ProjectProgress";
@@ -11,17 +11,19 @@ import { ProjectWalkthrough } from "~/components/ProjectWalkthrough";
 import { ProjectWorkflowSteps } from "~/components/ProjectWorkflowSteps";
 import type { Asset } from "~/data/assets";
 import { dispomonster } from "~/data/dispomonster";
-import { dispoGlance, engineering } from "~/data/dispomonsterEngineering";
+import { architectureSlides, diagramStatusLabels, dispoGlance, engineering } from "~/data/dispomonsterEngineering";
 import { dispoChecklists } from "~/data/dispomonsterProgress";
 import { DISPOMONSTER_MEDIA_APPROVED } from "~/data/mediaApproval";
 import { hero } from "~/data/positioning";
 import { usePick, usePortfolioLanguage } from "~/i18n/language";
 import { l10n, type L10n } from "~/i18n/l10n";
 import { sectionTitle } from "~/sections/registry";
+import { ArchitectureCarousel, type ArchitectureDiagram } from "~/sections/ArchitectureCarousel";
 import { CaseStudyPreviews } from "~/sections/LibrarySection";
 import { Section } from "~/sections/Section";
 
-const caseStudyShots = dispomonster.screenshots.map((shot): Asset => ({
+/** Built on demand so the public build never contains the screenshot paths. */
+const caseStudyShots = () => dispomonster.screenshots.map((shot): Asset => ({
   id: shot.id,
   title: shot.title,
   description: shot.caption,
@@ -31,21 +33,50 @@ const caseStudyShots = dispomonster.screenshots.map((shot): Asset => ({
   meta: l10n("2× app capture · sample data", "2× App-Aufnahme · Beispieldaten", "Capture à 2× · données d’exemple"),
 }));
 
-const architectureDiagrams: Asset[] = [
-  ["system-architecture", l10n("System architecture", "Systemarchitektur", "Architecture du système")],
-  ["security-architecture-implemented", l10n("Security architecture: implemented", "Sicherheitsarchitektur: umgesetzt", "Architecture de sécurité : en place")],
-  ["security-architecture-proposed", l10n("Security architecture: proposed, not implemented", "Sicherheitsarchitektur: vorgeschlagen, nicht umgesetzt", "Architecture de sécurité : proposée, non mise en œuvre")],
-  ["availability-pipeline", l10n("Availability computation", "Berechnung der Verfügbarkeit", "Calcul de la disponibilité")],
-  ["migration-strategy", l10n("Expand–contract migration strategy", "Expand–Contract-Migrationsstrategie", "Stratégie de migration expand–contract")],
-].map(([id, title]) => ({
-  id: `dispomonster-${id as string}`,
-  title: title as L10n<string>,
-  description: engineering.galleryNote,
-  kind: "image" as const,
-  status: "published" as const,
-  src: `/images/dispomonster/architecture/${id as string}.png`,
-  meta: l10n("Diagram · 2560 × 1440", "Diagramm · 2560 × 1440", "Schéma · 2560 × 1440"),
-}));
+const diagramMeta = l10n("Diagram · PNG · 2560 × 1440", "Diagramm · PNG · 2560 × 1440", "Schéma · PNG · 2560 × 1440");
+const diagramControl = l10n(
+  "DispoMonster architecture diagram",
+  "DispoMonster-Architekturdiagramm",
+  "schéma d’architecture DispoMonster",
+);
+
+/**
+ * Built on demand, so the public build (media not approved) never contains
+ * the diagram paths: the only caller sits behind DISPOMONSTER_MEDIA_APPROVED.
+ * Every slide uses the original PNG; there is no downscaled preview.
+ */
+function dispomonsterDiagrams(t: ReturnType<typeof usePick>): ArchitectureDiagram[] {
+  return architectureSlides.map((slide) => ({
+    asset: {
+      id: `dispomonster-${slide.id}`,
+      title: slide.title,
+      description: engineering.galleryNote,
+      kind: "image",
+      status: "published",
+      src: `/images/dispomonster/architecture/${slide.id}.png`,
+      meta: diagramMeta,
+    },
+    label: t(slide.label),
+    copy: t(slide.description),
+    status: { tone: slide.status, label: t(diagramStatusLabels[slide.status]) },
+  }));
+}
+
+/** Same carousel as NexusOS and Ghost Protocol, in DispoMonster lime on charcoal. */
+export function DispomonsterArchitectureCarousel() {
+  const t = usePick();
+  return (
+    <div data-testid="dispomonster-architecture-carousel">
+      <ArchitectureCarousel
+        diagrams={dispomonsterDiagrams(t)}
+        controlLabel={t(diagramControl)}
+        className="dispo-carousel"
+        indicators
+        zoomControls
+      />
+    </div>
+  );
+}
 
 const engineeringDocument: Asset = {
   id: "dispomonster-engineering-case-study",
@@ -121,7 +152,6 @@ function FlowDiagram({ title, steps, pendingLast = false }: { title: L10n<string
       <ol className="grid gap-3 lg:grid-cols-4">
         {steps.map((step, index) => (
           <li key={step.en} className="relative flex min-w-0 flex-col gap-2 rounded-plane border border-line-soft bg-surface-1 p-4">
-            <Ticks />
             <p className="text-machine text-primary">{String(index + 1).padStart(2, "0")}</p>
             <p className="min-w-0 pr-2 text-sm text-foreground">{t(step)}</p>
             {pendingLast && index === steps.length - 1 && <Badge variant="warning">{t(engineering.pending)}</Badge>}
@@ -169,7 +199,7 @@ export function DispomonsterSection() {
       {DISPOMONSTER_MEDIA_APPROVED ? (
         <>
           <ProjectWalkthrough project="dispomonster" />
-          <ProjectScreenshots shots={caseStudyShots} note={dispomonster.sampleNote} detailed />
+          <ProjectScreenshots shots={caseStudyShots()} note={dispomonster.sampleNote} detailed />
         </>
       ) : (
         <ConfidentialMedia />
@@ -231,7 +261,7 @@ export function DispomonsterArchitectureSection() {
       </div>
       {DISPOMONSTER_MEDIA_APPROVED && (
         <>
-          <ProjectScreenshots shots={architectureDiagrams} note={engineering.galleryNote} detailed />
+          <DispomonsterArchitectureCarousel />
           <CaseStudyPreviews assets={[engineeringDocument]} testId="dispomonster-documents" />
         </>
       )}
