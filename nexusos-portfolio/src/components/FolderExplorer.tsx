@@ -7,8 +7,6 @@ import { ChevronRight, FileText, Folder as FolderIcon, FolderOpen, Image as Imag
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Ticks } from "@/components/ui/structure";
-import { useSpotlight } from "@/hooks/useSpotlight";
 import type { Asset, Folder } from "~/data/assets";
 import { AssetPreviewDialog } from "~/components/AssetPreviewDialog";
 import { blockPreviewGesture, shouldGuardPreview } from "~/components/previewGuard";
@@ -87,17 +85,14 @@ export function FolderExplorer({ folders }: { folders: Folder[] }) {
 
 function FolderTile({ folder, onOpen }: { folder: Folder; onOpen: () => void }) {
   const t = usePick();
-  const ref = useSpotlight<HTMLButtonElement>();
   const published = folder.assets.filter((a) => a.status === "published").length;
   return (
     <button
-      ref={ref}
       type="button"
       onClick={onOpen}
-      className="portfolio-lift surface card-lift spotlight focus-edge group relative flex w-full flex-col gap-3 p-4 text-left"
+      className="portfolio-lift surface focus-edge group relative flex w-full flex-col gap-3 p-4 text-left"
       data-folder={folder.id}
     >
-      <Ticks />
       <span className="flex items-center justify-between">
         <FolderIcon
           className="h-[var(--icon-md)] w-[var(--icon-md)] text-muted-foreground transition-colors duration-fast group-hover:text-primary"

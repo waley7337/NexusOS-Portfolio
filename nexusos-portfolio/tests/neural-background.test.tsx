@@ -124,7 +124,7 @@ describe("neural field", () => {
     const { unmount, getByTestId } = render(<NeuralBackground />);
     const layer = getByTestId("neural-background");
     expect(layer).toHaveAttribute("aria-hidden", "true");
-    expect(layer.querySelector(".scanlines")).not.toBeNull();
+    expect(layer.querySelector(".scanlines")).toBeNull();
     expect(raf).toHaveBeenCalled();
     unmount();
     expect(caf).toHaveBeenCalledWith(42);

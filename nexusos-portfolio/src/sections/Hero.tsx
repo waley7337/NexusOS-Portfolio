@@ -2,7 +2,6 @@ import { ArrowRight, Building2, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Ticks } from "@/components/ui/structure";
 import { hero, position, proof } from "~/data/positioning";
 import { profile } from "~/data/profile";
 import { usePick, usePortfolioLanguage } from "~/i18n/language";
@@ -49,7 +48,6 @@ export function Hero() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {proof.map((item) => (
             <Card key={item.value + item.label.en} className="portfolio-lift relative p-5">
-              <Ticks />
               <p className="text-h2 leading-tight text-foreground">{item.value}</p>
               <p className="mt-3 text-small leading-snug text-muted-foreground">{t(item.label)}</p>
             </Card>

@@ -15,6 +15,8 @@ import { ui } from "~/i18n/ui";
 import { sectionTitle } from "~/sections/registry";
 import { Section } from "~/sections/Section";
 import { CaseStudyGlance } from "~/components/CaseStudyGlance";
+import { nexusGithub } from "~/data/demoAccess";
+import { isUpworkView } from "~/lib/upworkView";
 import { nexusGlance } from "~/data/positioning";
 
 export function NexusOSSection() {
@@ -41,9 +43,9 @@ export function NexusOSSection() {
               <FileText aria-hidden="true" />
               {t(ui.caseStudy)}
             </a>
-            <a className={buttonVariants({ variant: "outline", size: "sm" })} href={profile.github} target="_blank" rel="noreferrer">
+            <a className={buttonVariants({ variant: "outline", size: "sm" })} href={isUpworkView() ? nexusGithub : profile.github} target="_blank" rel="noreferrer">
               <Github aria-hidden="true" />
-              {t(ui.githubProfile)}
+              {t(isUpworkView() ? ui.github : ui.githubProfile)}
             </a>
           </>
         }>

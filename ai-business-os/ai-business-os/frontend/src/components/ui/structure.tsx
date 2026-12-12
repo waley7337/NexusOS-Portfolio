@@ -16,8 +16,7 @@
  *   Rail      a structural line. The only element that uses --rail.
  *   RowGroup  a set of rows separated by hairlines. No outer box.
  *   Row       one record: optional marker, content, machine register.
- *   Ticks     registration marks — technical-drawing corners that bound a
- *             region without drawing a border around it.
+ *   Ticks     retired no-op (formerly corner brackets).
  *
  * None of these own a fill. That is deliberate: fill is what makes a thing
  * a Plane, and a Plane is a decision, not a default.
@@ -53,20 +52,13 @@ export function Rail({
 }
 
 /* ------------------------------------------------------------------
-   Registration marks. Four corner brackets that bound a region without
-   enclosing it — the region reads as measured and deliberate, but the
-   eye is not asked to parse a box. Decorative, so aria-hidden.
+   Ticks — retired. It drew four corner brackets around a region, which
+   read as a HUD frame rather than an engineering surface. Kept as a
+   no-op so existing call sites stay valid; a region is bounded by its
+   own clean border or by spacing instead.
    ------------------------------------------------------------------ */
-export function Ticks({ className }: { className?: string }) {
-  const base = "pointer-events-none absolute h-2 w-2 border-line";
-  return (
-    <span aria-hidden="true" className={className}>
-      <span className={cn(base, "left-0 top-0 border-l border-t")} />
-      <span className={cn(base, "right-0 top-0 border-r border-t")} />
-      <span className={cn(base, "bottom-0 left-0 border-b border-l")} />
-      <span className={cn(base, "bottom-0 right-0 border-b border-r")} />
-    </span>
-  );
+export function Ticks(_props: { className?: string }) {
+  return null;
 }
 
 /* ------------------------------------------------------------------

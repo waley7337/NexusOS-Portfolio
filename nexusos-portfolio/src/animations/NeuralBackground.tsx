@@ -2,8 +2,7 @@ import { useEffect, useRef } from "react";
 import { createNeuralField } from "~/animations/neural-field";
 
 /**
- * Ambient neural network behind the scrolling content, with the scanline
- * overlay above it. Decorative only: hidden from assistive tech and inert to
+ * Ambient neural network behind the scrolling content. Decorative only: hidden from assistive tech and inert to
  * the pointer. Mounted once; the engine owns every frame.
  */
 export function NeuralBackground() {
@@ -19,7 +18,6 @@ export function NeuralBackground() {
   return (
     <div className="neural-background" aria-hidden="true" data-testid="neural-background">
       <canvas ref={canvasRef} className="neural-background-canvas" />
-      <div className="scanlines" />
     </div>
   );
 }

@@ -21,6 +21,18 @@ export const ui = {
   replayStarEntry: l10n("Replay star entry", "Einstieg erneut abspielen", "Rejouer l'entrée"),
   enterPortfolio: l10n("Enter portfolio", "Portfolio öffnen", "Entrer dans le portfolio"),
   portfolioWord: l10n("Portfolio", "Portfolio", "Portfolio"),
+  /* Entrance constellation: the owner's affiliation and own project. ETAS
+     carries its company name only; no relationship is stated for it. */
+  entranceConstellation: l10n("Affiliations and projects", "Zugehörigkeiten und Projekte", "Affiliations et projets"),
+  entranceApplifyRole: l10n("current position", "aktuelle Position", "poste actuel"),
+  entranceGhostRole: l10n("own project", "eigenes Projekt", "projet personnel"),
+  entranceApplifyAlt: l10n("Applify GmbH logo", "Logo der Applify GmbH", "Logo d'Applify GmbH"),
+  entranceGhostAlt: l10n("Ghost Protocol logo", "Ghost-Protocol-Logo", "Logo de Ghost Protocol"),
+  entranceEtasAlt: l10n(
+    "ETAS High-Tech Systems GmbH logo",
+    "Logo der ETAS High-Tech Systems GmbH",
+    "Logo d'ETAS High-Tech Systems GmbH",
+  ),
   builtOnDesignSystem: l10n(
     "Built on the NexusOS design system",
     "Auf dem NexusOS-Designsystem aufgebaut",

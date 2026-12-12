@@ -1026,13 +1026,12 @@
     width: 100%;
     max-width: 26rem;
     border-radius: var(--r-panel);
-    border: 1px solid rgb(160 190 255 / 0.14);
+    border: 1px solid var(--line-soft);
     background:
       linear-gradient(180deg, rgb(255 255 255 / 0.045), transparent 40%),
       hsl(var(--surface-2));
     box-shadow:
       var(--shadow-surface),
-      0 0 0 1px rgb(37 99 235 / 0.06),
       0 32px 64px -28px rgb(0 4 12 / 0.88);
     padding: 1.75rem 1.5rem;
   }
@@ -1065,19 +1064,13 @@
       transform var(--duration-fast) var(--ease-out-quart),
       background-color var(--duration-fast) var(--ease-out-quart);
   }
+  /* Hover is a quiet material change only: the hairline steps up one
+     role and the fill one ladder step. No glow ring, no edge light, no
+     travel — an engineering surface, not a HUD panel. */
   @media (hover: hover) and (pointer: fine) {
     .surface:hover {
-      border-color: rgb(160 190 255 / 0.16);
-      box-shadow:
-        var(--shadow-surface),
-        0 1px 0 0 rgb(180 210 255 / 0.1) inset,
-        0 10px 28px -18px rgb(0 4 12 / 0.55),
-        0 0 0 1px rgb(37 99 235 / 0.04);
-    }
-    a.surface:hover,
-    .surface.motion-respond:hover,
-    button.surface:hover {
-      transform: translateY(-1px);
+      border-color: var(--line-strong);
+      background-color: hsl(var(--surface-3));
     }
   }
 
@@ -1126,32 +1119,15 @@
      object leaving its position. RESPOND class, local, no layout cost. */
   .card-lift:hover {
     border-color: var(--line-strong);
-    box-shadow: var(--shadow-lift);
   }
 
   /* Pointer-tracked highlight. --mx/--my are written by useSpotlight
      (Commit E); with no hook attached the gradient simply sits at its
      50%/0% default, so the class is safe to apply before then. */
+  /* Pointer-tracked highlight — retired. The radial sheen that followed
+     the cursor read as a gaming-panel glow. The class stays as a harmless
+     hook so existing markup and useSpotlight keep working. */
   .spotlight { position: relative; }
-  .spotlight::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    opacity: 0;
-    transition: opacity 400ms ease;
-    /* V1: neutral, not violet. This is a LIGHT response — the pointer
-       reveals the material — so it belongs to luminance, not to the
-       accent. Violet here made every hovered card glow purple, which is
-       the clearest example of accent used as atmosphere. */
-    background: radial-gradient(
-      340px 340px at var(--mx, 50%) var(--my, 0%),
-      rgb(255 255 255 / 0.045),
-      transparent 70%
-    );
-  }
-  .spotlight:hover::before { opacity: 1; }
 
   /* Glow banner. V1: neutral. A hero region is marked by composition,
      type and rail — not by a coloured haze behind it. Kept as a very
@@ -1427,7 +1403,7 @@ html:not(.dark) .app-stage > .atmosphere {
 
 /* Nav active marker — static (no Framer layoutId on route change). */
 .nav-active-glow {
-  box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.22);
+  box-shadow: none;
 }
 .status-dot-alive {
   position: relative;
@@ -1465,10 +1441,11 @@ html:not(.dark) .app-stage > .atmosphere {
 .shell-search[data-active="true"] {
   border-color: hsl(var(--primary) / 0.42);
   color: hsl(var(--foreground));
-  box-shadow:
-    inset 0 1px 2px 0 var(--edge-shade),
-    0 0 0 1px hsl(var(--primary) / 0.18),
-    0 0 28px -12px var(--glow-blue);
+  box-shadow: inset 0 1px 2px 0 var(--edge-shade);
+}
+.shell-search:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
 }
 .app-stage[data-search="open"] .atmosphere-parallax {
   opacity: 0.88;
@@ -1498,11 +1475,12 @@ html:not(.dark) .app-stage > .atmosphere {
 .motion-resolve { transition-duration: var(--duration-standard); transition-timing-function: var(--ease-out-quart); }
 .motion-respond { transition-duration: var(--duration-fast);     transition-timing-function: var(--ease-out-quart); }
 
+/* Keyboard focus: a solid 2px accent outline, offset from the edge.
+   Clearly visible on every surface, and a plain ring rather than a
+   glowing halo. Outline follows border-radius in current engines. */
 .focus-ring:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 1px var(--line-focus),
-    0 0 0 3px hsl(var(--primary) / 0.16);
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
 }
 /* --focus-base is the control's OWN material, preserved underneath the
    focus energy. It defaults to the raised lip (buttons, tabs), and a
@@ -1511,11 +1489,8 @@ html:not(.dark) .app-stage > .atmosphere {
    field replaced its recess with a lip and the control appeared to pop out
    of the surface at the exact moment it became active. */
 .focus-edge:focus-visible {
-  outline: none;
-  box-shadow:
-    var(--focus-base, var(--surface-inset)),
-    0 0 0 1px var(--line-focus),
-    0 0 0 3px hsl(var(--primary) / 0.16);
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
 }
 
 /* Route viewport — opacity + slight rise (~240ms). Shell stays put. */

@@ -1,0 +1,101 @@
+/* Architecture carousel extras: slide counter, indicator dots and zoom
+   controls (opt-in per instance), plus the DispoMonster identity scope.
+   No decorative borders: the dots and counter sit on the plain surface. */
+.arch-counter {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+.arch-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-left: -8px;
+}
+.arch-dot {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.arch-dot > span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: hsl(var(--muted-foreground) / 0.4);
+  transition: width 280ms var(--ease-premium, ease), background-color 280ms var(--ease-premium, ease);
+}
+.arch-dot:hover > span { background: hsl(var(--muted-foreground) / 0.75); }
+.arch-dot[data-active="true"] > span {
+  width: 20px;
+  background: hsl(var(--primary));
+}
+/* A proposed slide keeps the warning tone in its dot, so it never reads as built. */
+.arch-dot[data-status="proposed"]:not([data-active="true"]) > span {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px hsl(var(--warning) / 0.8);
+}
+.arch-dot[data-status="proposed"][data-active="true"] > span { background: hsl(var(--warning)); }
+.arch-zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.arch-zoom-level {
+  min-width: 3.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 767px) {
+  .arch-zoom-level,
+  .arch-zoom-controls > button:last-child { display: none; }
+  .arch-flight-bar:has(.arch-zoom-controls) { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arch-dot > span { transition: none; }
+}
+
+/* DispoMonster identity: lime accent on charcoal, scoped to this carousel
+   and its fullscreen viewer only. Custom properties that reference
+   --primary are re-declared here because they resolve where defined. */
+.dispo-carousel {
+  --primary: 83 78% 55%;
+  --primary-fill: 83 78% 55%;
+  --primary-soft: 82 85% 67%;
+  --primary-foreground: 0 0% 8%;
+  --primary-dim: rgb(163 230 53 / 0.14);
+  --ring: 83 78% 55%;
+  --line-focus: hsl(83 78% 55% / 0.6);
+  --dispo-charcoal: 0 0% 9%;
+}
+/* The diagrams are 2560 × 1440, so the stage keeps 16:9. */
+.dispo-carousel .arch-linear,
+.dispo-carousel .arch-card {
+  aspect-ratio: 16 / 9;
+}
+.dispo-carousel .arch-face {
+  background: hsl(var(--dispo-charcoal));
+  transition: border-color 200ms var(--ease-premium, ease), background-color 200ms var(--ease-premium, ease);
+}
+.dispo-carousel .arch-card:hover .arch-face {
+  border-color: var(--line);
+  background: hsl(0 0% 11%);
+}
+.dispo-carousel .arch-zoom {
+  background: hsl(var(--dispo-charcoal));
+}
+.dispo-carousel.arch-inspect .arch-zoom img {
+  cursor: grab;
+}
+/* Filled controls (open in full resolution) carry dark text on lime for AA contrast. */
+.dispo-carousel .bg-primary-fill {
+  color: hsl(var(--primary-foreground));
+}
