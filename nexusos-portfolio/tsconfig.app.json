@@ -19,7 +19,8 @@
     "noEmit": true,
     "types": [
       "vite/client",
-      "@testing-library/jest-dom"
+      "@testing-library/jest-dom",
+      "node"
     ],
     "baseUrl": ".",
     "paths": {
