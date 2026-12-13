@@ -19,32 +19,25 @@ export const ui = {
   languageGroup: l10n("Language", "Sprache", "Langue"),
   portfolioSections: l10n("Portfolio sections", "Portfolio-Abschnitte", "Sections du portfolio"),
   replayStarEntry: l10n("Replay star entry", "Einstieg erneut abspielen", "Rejouer l'entrée"),
-  /* Entrance screen (StarEntry + EntranceConstellation). Applify GmbH is the
-     current position; ETAS High-Tech Systems GmbH carries its company name
-     only, with no stated role; NexusOS and Ghost Protocol are the owner's own
-     projects. */
-  entranceRole: l10n("Backend & Systems Engineer", "Backend- & Systems-Engineer", "Ingénieur backend & systèmes"),
-  entranceFocus: l10n(
-    "Secure SaaS · APIs · System Architecture · DevOps",
-    "Sichere SaaS · APIs · Systemarchitektur · DevOps",
-    "SaaS sécurisé · API · Architecture système · DevOps",
-  ),
-  entranceCta: l10n("Explore my work", "Meine Arbeit ansehen", "Découvrir mon travail"),
-  entranceAffiliations: l10n("Professional affiliations", "Berufliche Zugehörigkeiten", "Affiliations professionnelles"),
-  entranceProjects: l10n(
-    "Independent engineering projects",
-    "Eigene Engineering-Projekte",
-    "Projets d'ingénierie indépendants",
-  ),
-  entranceApplifyRole: l10n("Current position", "Aktuelle Position", "Poste actuel"),
+  enterPortfolio: l10n("Enter portfolio", "Portfolio öffnen", "Entrer dans le portfolio"),
+  portfolioWord: l10n("Portfolio", "Portfolio", "Portfolio"),
+  /* Entrance constellation: the owner's affiliation and own project. ETAS
+     carries its company name only; no relationship is stated for it. */
+  entranceConstellation: l10n("Affiliations and projects", "Zugehörigkeiten und Projekte", "Affiliations et projets"),
+  entranceApplifyRole: l10n("current position", "aktuelle Position", "poste actuel"),
+  entranceGhostRole: l10n("own project", "eigenes Projekt", "projet personnel"),
   entranceApplifyAlt: l10n("Applify GmbH logo", "Logo der Applify GmbH", "Logo d'Applify GmbH"),
+  entranceGhostAlt: l10n("Ghost Protocol logo", "Ghost-Protocol-Logo", "Logo de Ghost Protocol"),
   entranceEtasAlt: l10n(
     "ETAS High-Tech Systems GmbH logo",
     "Logo der ETAS High-Tech Systems GmbH",
     "Logo d'ETAS High-Tech Systems GmbH",
   ),
-  entranceNexusAlt: l10n("NexusOS logo", "NexusOS-Logo", "Logo de NexusOS"),
-  entranceGhostAlt: l10n("Ghost Protocol logo", "Ghost-Protocol-Logo", "Logo de Ghost Protocol"),
+  builtOnDesignSystem: l10n(
+    "Built on the NexusOS design system",
+    "Auf dem NexusOS-Designsystem aufgebaut",
+    "Construit sur le design system NexusOS",
+  ),
   builtOnDesignSystemLong: l10n(
     "Built on the NexusOS design system: tokens, SpaceField and Starfield compiled from the NexusOS frontend",
     "Auf dem NexusOS-Designsystem aufgebaut: Tokens, SpaceField und Starfield aus dem NexusOS-Frontend übernommen",

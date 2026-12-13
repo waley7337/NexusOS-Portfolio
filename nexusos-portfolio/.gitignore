@@ -10,3 +10,4 @@ private-media/
 # Local preview builds with approved private media. Never commit or upload.
 dist-approved/
 dist-full/
+.env*
