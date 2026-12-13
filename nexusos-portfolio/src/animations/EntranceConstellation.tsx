@@ -1,27 +1,26 @@
 /**
- * EntranceConstellation — the layout of the entrance screen: the identity
- * card in the centre, the owner's professional affiliations on one side and
- * his independent engineering projects on the other, tied to the card by
- * thin neutral lines.
+ * EntranceConstellation — the owner's affiliation and own project, placed in
+ * the negative space around the StarEntry card and tied to it with faint
+ * lines, like stars of one constellation.
  *
- * Restraint is the brief: no glow, no drift, no gradients. The lines are
- * 1px, low-opacity neutral grey, measured once per resize / language change
- * (never per frame) and clipped at the edge of each logo box and of the card,
- * so they never cross text. Below 1200px the groups move under the card as
- * two labelled rows and the lines are dropped.
+ * CSS does the staging (staggered fade-in after the sky resolves, slow drift,
+ * exit together with the card); only transform and opacity are animated.
+ * The line geometry is measured once per resize / language change (never per
+ * frame) so every line stops at the edge of a logo's caption block and at the
+ * edge of the card instead of crossing text. Below 1200px the nodes leave
+ * the sky and sit in one row under the card, without lines, so nothing can
+ * cover the card or the button. Under prefers-reduced-motion it is static.
  *
  * Captions state only what is documented: Applify GmbH is the current
- * position; ETAS High-Tech Systems GmbH carries its company name alone;
- * NexusOS and Ghost Protocol are the owner's own projects (said once, by the
- * group label). Logo provenance: docs/brand-logos.md.
+ * position, Ghost Protocol is the owner's own project, and ETAS carries its
+ * company name alone. Logo provenance: docs/brand-logos.md.
  */
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { L10n } from "~/i18n/l10n";
 import { usePick, usePortfolioLanguage } from "~/i18n/language";
 import { ui } from "~/i18n/ui";
 
-type NodeId = "applify" | "etas" | "nexusos" | "ghost";
-type GroupId = "affiliations" | "projects";
+type NodeId = "applify" | "ghost" | "etas";
 
 type ConstellationNode = {
   id: NodeId;
@@ -31,178 +30,110 @@ type ConstellationNode = {
   name: string;
   role?: L10n<string>;
   alt: L10n<string>;
-  /** Display height in px at desktop size; tuned for equal optical weight. */
-  logoHeight: number;
 };
 
-type ConstellationGroup = {
-  id: GroupId;
-  label: L10n<string>;
-  nodes: readonly ConstellationNode[];
-};
-
-export const CONSTELLATION_GROUPS: readonly ConstellationGroup[] = [
+export const CONSTELLATION_NODES: readonly ConstellationNode[] = [
   {
-    id: "affiliations",
-    label: ui.entranceAffiliations,
-    nodes: [
-      {
-        id: "applify",
-        src: "/brand/applify.png",
-        width: 256,
-        height: 236,
-        name: "Applify GmbH",
-        role: ui.entranceApplifyRole,
-        alt: ui.entranceApplifyAlt,
-        logoHeight: 26,
-      },
-      {
-        id: "etas",
-        src: "/brand/etas.png",
-        width: 1920,
-        height: 899,
-        name: "ETAS High-Tech Systems GmbH",
-        alt: ui.entranceEtasAlt,
-        logoHeight: 19,
-      },
-    ],
+    id: "applify",
+    src: "/brand/applify.png",
+    width: 256,
+    height: 236,
+    name: "Applify GmbH",
+    role: ui.entranceApplifyRole,
+    alt: ui.entranceApplifyAlt,
   },
   {
-    id: "projects",
-    label: ui.entranceProjects,
-    nodes: [
-      {
-        id: "nexusos",
-        src: "/brand/nexusos-mark.png",
-        width: 132,
-        height: 165,
-        name: "NexusOS",
-        alt: ui.entranceNexusAlt,
-        logoHeight: 27,
-      },
-      {
-        id: "ghost",
-        src: "/brand/ghost-protocol.png",
-        width: 686,
-        height: 843,
-        name: "Ghost Protocol",
-        alt: ui.entranceGhostAlt,
-        logoHeight: 30,
-      },
-    ],
+    id: "ghost",
+    src: "/brand/ghost-protocol.png",
+    width: 553,
+    height: 640,
+    name: "Ghost Protocol",
+    role: ui.entranceGhostRole,
+    alt: ui.entranceGhostAlt,
+  },
+  {
+    id: "etas",
+    src: "/brand/etas.png",
+    width: 1920,
+    height: 899,
+    name: "ETAS High-Tech Systems GmbH",
+    alt: ui.entranceEtasAlt,
   },
 ];
 
-export const CONSTELLATION_NODES: readonly ConstellationNode[] = CONSTELLATION_GROUPS.flatMap((g) => g.nodes);
+/** Links between nodes; every node is also linked to the card. */
+const NODE_LINKS: readonly [NodeId, NodeId][] = [["applify", "etas"]];
 
 type Point = { x: number; y: number };
-type Rect = { left: number; top: number; right: number; bottom: number };
-type Segment = { key: string; a: Point; b: Point };
+/** Keep-out box around a node, relative to its logo centre. */
+type Box = { left: number; right: number; top: number; bottom: number };
+type Segment = { key: string; a: Point; b: Point; dot: boolean };
 type Geometry = { w: number; h: number; segments: Segment[] };
 
 const DESKTOP_QUERY = "(min-width: 1200px)";
-/** Clear space between a line end and the box it points at. */
 const GAP = 10;
 
-const centre = (r: Rect): Point => ({ x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 });
-const grow = (r: Rect, by: number): Rect => ({
-  left: r.left - by,
-  top: r.top - by,
-  right: r.right + by,
-  bottom: r.bottom + by,
-});
-
-/** Where a ray from the centre of `r` towards `toward` leaves `r`. */
-function exitPoint(r: Rect, toward: Point): Point {
-  const c = centre(r);
+/** Where a ray from `c` (inside `box`) towards `toward` leaves the box. */
+function exitPoint(c: Point, box: Box, toward: Point): Point {
   const dx = toward.x - c.x;
   const dy = toward.y - c.y;
-  const hw = (r.right - r.left) / 2;
-  const hh = (r.bottom - r.top) / 2;
-  const tx = dx !== 0 ? hw / Math.abs(dx) : Infinity;
-  const ty = dy !== 0 ? hh / Math.abs(dy) : Infinity;
+  const tx = dx > 0 ? box.right / dx : dx < 0 ? box.left / dx : Infinity;
+  const ty = dy > 0 ? box.bottom / dy : dy < 0 ? box.top / dy : Infinity;
   const t = Math.min(tx, ty, 1);
   return { x: c.x + dx * t, y: c.y + dy * t };
 }
 
 function measure(root: HTMLElement): Geometry | null {
   if (typeof window.matchMedia !== "function" || !window.matchMedia(DESKTOP_QUERY).matches) return null;
-  const card = root.querySelector<HTMLElement>(".se-card");
-  if (!card || !root.offsetWidth || !root.offsetHeight) return null;
+  const w = root.offsetWidth;
+  const h = root.offsetHeight;
+  const card = root.parentElement?.querySelector<HTMLElement>(".auth-surface");
+  if (!w || !h || !card) return null;
+
+  // Layout boxes only (offset*), so running transforms never skew the lines.
   const origin = root.getBoundingClientRect();
-  const rel = (el: Element): Rect => {
-    const r = el.getBoundingClientRect();
-    return { left: r.left - origin.left, top: r.top - origin.top, right: r.right - origin.left, bottom: r.bottom - origin.top };
-  };
+  const cardRect = card.getBoundingClientRect();
+  const cardCentre = { x: cardRect.left - origin.left + cardRect.width / 2, y: cardRect.top - origin.top + cardRect.height / 2 };
+  const cardBox: Box = { left: -cardRect.width / 2, right: cardRect.width / 2, top: -cardRect.height / 2, bottom: cardRect.height / 2 };
 
-  const cardRect = rel(card);
-  const cardCentre = centre(cardRect);
-  const segments: Segment[] = [];
-
-  for (const group of CONSTELLATION_GROUPS) {
-    const boxes = group.nodes.map((n) => {
-      const el = root.querySelector(`.se-node--${n.id} .se-node__mark`);
-      return el ? grow(rel(el), GAP) : null;
-    });
-    if (boxes.some((b) => !b)) return null;
-    boxes.forEach((box, i) => {
-      const c = centre(box!);
-      // Aim between the node's own height and the card centre, so the lines
-      // converge gently instead of all meeting in one point.
-      const target = { x: cardCentre.x, y: cardCentre.y + (c.y - cardCentre.y) * 0.55 };
-      segments.push({
-        key: `card-${group.nodes[i].id}`,
-        a: exitPoint(box!, target),
-        b: exitPoint(grow(cardRect, GAP - 4), c),
-      });
+  const nodes = new Map<NodeId, { c: Point; box: Box }>();
+  for (const n of CONSTELLATION_NODES) {
+    const li = root.querySelector<HTMLElement>(`.se-node--${n.id}`);
+    const logo = li?.querySelector<HTMLElement>(".se-node__logo");
+    const caption = li?.querySelector<HTMLElement>(".se-node__caption");
+    const mark = li?.querySelector<HTMLElement>(".se-node__mark");
+    if (!logo || !caption || !mark) return null;
+    const half = Math.max(logo.offsetWidth, caption.offsetWidth) / 2 + GAP;
+    const top = -mark.offsetHeight / 2;
+    // CSS places the node; its layout box gives the logo centre.
+    nodes.set(n.id, {
+      c: { x: li!.offsetLeft + li!.offsetWidth / 2, y: li!.offsetTop - top },
+      box: { left: -half, right: half, top: top - GAP, bottom: top + caption.offsetTop + caption.offsetHeight + GAP },
     });
   }
-  return { w: root.offsetWidth, h: root.offsetHeight, segments };
+
+  const segments: Segment[] = [];
+  for (const [id, node] of nodes) {
+    segments.push({
+      key: `card-${id}`,
+      a: exitPoint(node.c, node.box, cardCentre),
+      b: exitPoint(cardCentre, cardBox, node.c),
+      dot: true,
+    });
+  }
+  for (const [from, to] of NODE_LINKS) {
+    const a = nodes.get(from)!;
+    const b = nodes.get(to)!;
+    segments.push({ key: `${from}-${to}`, a: exitPoint(a.c, a.box, b.c), b: exitPoint(b.c, b.box, a.c), dot: false });
+  }
+  return { w, h, segments };
 }
 
-function Group({ group }: { group: ConstellationGroup }) {
+export function EntranceConstellation() {
   const t = usePick();
-  const labelId = `se-group-${group.id}`;
-  return (
-    <section className={`se-group se-group--${group.id}`} aria-labelledby={labelId}>
-      <h2 className="se-group__label" id={labelId}>
-        {t(group.label)}
-      </h2>
-      <ul className="se-group__nodes">
-        {group.nodes.map((n) => (
-          <li key={n.id} className={`se-node se-node--${n.id}`}>
-            <span className="se-node__mark">
-              <img
-                className="se-node__logo"
-                src={n.src}
-                alt={t(n.alt)}
-                width={n.width}
-                height={n.height}
-                style={{ "--se-logo-h": `${n.logoHeight}px` } as CSSProperties}
-                draggable={false}
-              />
-            </span>
-            <span className="se-node__caption">
-              <span className="se-node__name">{n.name}</span>
-              {n.role ? (
-                <span className="se-node__role">
-                  <span className="sr-only"> — </span>
-                  {t(n.role)}
-                </span>
-              ) : null}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-export function EntranceConstellation({ children }: { children: ReactNode }) {
   const { language } = usePortfolioLanguage();
   const root = useRef<HTMLDivElement>(null);
   const [geometry, setGeometry] = useState<Geometry | null>(null);
-  const [affiliations, projects] = CONSTELLATION_GROUPS;
 
   useLayoutEffect(() => {
     const el = root.current;
@@ -213,23 +144,23 @@ export function EntranceConstellation({ children }: { children: ReactNode }) {
       frame = requestAnimationFrame(() => setGeometry(measure(el)));
     };
     setGeometry(measure(el));
+    const card = el.parentElement?.querySelector(".auth-surface");
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
     observer?.observe(el);
-    const imgs = Array.from(el.querySelectorAll("img"));
-    imgs.forEach((img) => img.addEventListener("load", update));
-    // Web fonts can change caption widths after first layout.
-    document.fonts?.ready.then(update).catch(() => {});
+    if (card) observer?.observe(card);
+    // Logos load after first layout; captions can reflow once they do.
+    el.querySelectorAll("img").forEach((img) => img.addEventListener("load", update));
     window.addEventListener("resize", update);
     return () => {
       cancelAnimationFrame(frame);
       observer?.disconnect();
-      imgs.forEach((img) => img.removeEventListener("load", update));
+      el.querySelectorAll("img").forEach((img) => img.removeEventListener("load", update));
       window.removeEventListener("resize", update);
     };
   }, [language]);
 
   return (
-    <div className="se-stage" data-testid="entrance-constellation" ref={root}>
+    <div className="se-constellation" data-testid="entrance-constellation" ref={root}>
       {geometry ? (
         <svg
           className="se-lines"
@@ -238,15 +169,66 @@ export function EntranceConstellation({ children }: { children: ReactNode }) {
           viewBox={`0 0 ${geometry.w} ${geometry.h}`}
           preserveAspectRatio="none"
         >
-          {geometry.segments.map((s) => (
-            <line key={s.key} x1={s.a.x} y1={s.a.y} x2={s.b.x} y2={s.b.y} />
+          <defs>
+            {geometry.segments.map((s) => (
+              <linearGradient
+                key={s.key}
+                id={`se-grad-${s.key}`}
+                gradientUnits="userSpaceOnUse"
+                x1={s.a.x}
+                y1={s.a.y}
+                x2={s.b.x}
+                y2={s.b.y}
+              >
+                <stop offset="0" stopColor="rgb(170 196 255)" stopOpacity="0.05" />
+                <stop offset="0.3" stopColor="rgb(170 196 255)" stopOpacity="0.3" />
+                <stop offset="1" stopColor="rgb(170 196 255)" stopOpacity={s.dot ? "0.2" : "0.05"} />
+              </linearGradient>
+            ))}
+          </defs>
+          {geometry.segments.map((s, i) => (
+            <g key={s.key} className="se-line" style={{ "--se-i": i } as CSSProperties}>
+              <line x1={s.a.x} y1={s.a.y} x2={s.b.x} y2={s.b.y} stroke={`url(#se-grad-${s.key})`} />
+              {s.dot ? <circle className="se-line__dot" cx={s.b.x} cy={s.b.y} r={1.75} /> : null}
+            </g>
           ))}
         </svg>
       ) : null}
-      {/* Card first in reading order; CSS grid areas place the groups. */}
-      <div className="se-centre">{children}</div>
-      <Group group={affiliations} />
-      <Group group={projects} />
+
+      <ul className="se-nodes" aria-label={t(ui.entranceConstellation)}>
+        {CONSTELLATION_NODES.map((n, i) => (
+          <li
+            key={n.id}
+            className={`se-node se-node--${n.id}`}
+            style={{ "--se-i": i } as CSSProperties}
+          >
+            <div className="se-node__in">
+              <div className="se-node__drift">
+                <span className="se-node__halo" aria-hidden="true" />
+                <span className="se-node__mark">
+                  <img
+                    className="se-node__logo"
+                    src={n.src}
+                    alt={t(n.alt)}
+                    width={n.width}
+                    height={n.height}
+                    draggable={false}
+                  />
+                </span>
+                <p className="se-node__caption">
+                  <span className="se-node__name">{n.name}</span>
+                  {n.role ? (
+                    <span className="se-node__role">
+                      <span className="sr-only"> — </span>
+                      {t(n.role)}
+                    </span>
+                  ) : null}
+                </p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

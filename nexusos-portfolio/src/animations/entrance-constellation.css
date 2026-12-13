@@ -1,389 +1,280 @@
 /* ================================================================
-   Entrance screen (StarEntry + EntranceConstellation).
+   Entrance constellation (StarEntry).
 
-   Register: matte, precise, calm. No glow, no gradients, no drift.
-   One opacity fade-in on entry; the card recedes on exit (globals.css,
-   .auth-world[data-auth-stage="leaving"] .auth-panel).
+   Desktop (>= 1200px): logo nodes float in the sky around the card,
+   tied to it by faint lines. Narrower: one static row under the card,
+   no lines. Only opacity and transform animate.
 
-   Desktop (>= 1200px): affiliations | card | projects, joined by
-   1px neutral lines. Narrower: card, then the two groups as rows.
+   Timeline, relative to mount (the sky itself fades in over 1400ms):
+     380ms+   lines resolve, staggered
+     620ms+   nodes rise in, staggered 180ms
+     after    slow drift, a few px, per-node period
+   Exit: the whole layer fades with the card (260ms, as .auth-panel).
    ================================================================ */
 
-/* ---------------- Sky ----------------
-   The SpaceField (shared NexusOS component, mounted once in App) is only
-   rendered in this portfolio behind the entrance and during its exit, so
-   these rules touch nothing behind the portfolio itself. The component is
-   not modified: only its layers are toned down from here. */
-/* Fewer, smaller, dimmer stars: at a quarter of their opacity the faint
-   majority falls below visibility and bright sprites lose most of their
-   halo. Opacity is carried by the layer's own keyframes (globals.css
-   animates .space-stars), so the dimmed level is set inside matching
-   keyframes here; doubled class = beats globals.css whatever the bundle
-   order. */
-.space-field.space-field[data-space-stage] .space-stars {
-  animation: se-stars-in 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.star-entry-world .se-constellation {
+  transition: opacity 260ms var(--ease-standard, ease);
 }
-.space-field.space-field[data-space-stage="travel"] .space-stars {
-  /* Same handoff timing as globals.css (space-travel-handoff), dimmed. */
-  animation: se-stars-handoff 1500ms linear both;
-}
-.space-field.space-field.space-field--reduce .space-stars {
-  animation: none;
-  opacity: 0.28;
-}
-@keyframes se-stars-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 0.28;
-  }
-}
-@keyframes se-stars-handoff {
-  0%,
-  62% {
-    opacity: 0.28;
-  }
-  96%,
-  100% {
-    opacity: 0;
-  }
-}
-.space-field .space-lights {
-  /* No coloured light volumes (cobalt / cyan / violet nebula). */
-  display: none;
+.star-entry-world[data-auth-stage="leaving"] .se-constellation {
+  opacity: 0;
+  pointer-events: none;
 }
 
-/* ---------------- Page ---------------- */
-.star-entry-world.auth-world {
-  --se-ink: 0 0% 100%;
-  --se-surface: #121418;
-  --se-line: rgb(255 255 255 / 0.09);
-  font-family: "Inter Variable", Inter, system-ui, sans-serif;
-  padding: clamp(2rem, 6vh, 4rem) clamp(1.25rem, 4vw, 3rem);
-}
-
-.se-stage {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  animation: se-fade-in 700ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
-}
-@keyframes se-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-.se-centre {
-  grid-area: card;
-  min-width: 0;
-}
-
-/* ---------------- Card ---------------- */
-.se-card {
-  background: var(--se-surface);
-  border: 1px solid rgb(255 255 255 / 0.09);
-  border-radius: 12px;
-  padding: clamp(1.75rem, 5vw, 2.75rem);
-  text-align: left;
-}
-
-.se-card__name {
-  margin: 0;
-  font-size: clamp(2rem, 1.55rem + 1.4vw, 2.625rem);
-  line-height: 1.08;
-  font-weight: 600;
-  letter-spacing: -0.028em;
-  color: hsl(var(--se-ink) / 0.96);
-}
-.se-card__role {
-  margin: 0.875rem 0 0;
-  font-size: 1.0625rem;
-  line-height: 1.4;
-  font-weight: 500;
-  letter-spacing: -0.008em;
-  color: hsl(var(--se-ink) / 0.8);
-}
-.se-card__focus {
-  margin: 0.375rem 0 0;
-  font-size: 0.875rem;
-  line-height: 1.55;
-  color: hsl(var(--se-ink) / 0.52);
-  text-wrap: balance;
-}
-/* Wrap between items, never inside one. */
-.se-card__focus-item {
-  white-space: nowrap;
-}
-.se-card__sep {
-  color: hsl(var(--se-ink) / 0.3);
-}
-.se-card__rule {
-  margin: 1.75rem 0 1.25rem;
-  border: 0;
-  border-top: 1px solid rgb(255 255 255 / 0.07);
-}
-.se-card__intro {
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: hsl(var(--se-ink) / 0.6);
-  max-width: 40ch;
-}
-
-/* ---------------- Button ---------------- */
-.se-cta {
-  margin-top: 1.75rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  height: 2.75rem;
-  padding: 0 1.125rem 0 1.25rem;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: #ececee;
-  color: #0c0d10;
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  cursor: pointer;
-  transition: background-color 160ms ease;
-}
-.se-cta:hover {
-  background: #ffffff;
-}
-.se-cta:active {
-  background: #dcdde0;
-}
-.se-cta:focus-visible {
-  outline: 2px solid hsl(var(--se-ink) / 0.9);
-  outline-offset: 3px;
-}
-.se-cta:disabled {
-  cursor: default;
-}
-.se-cta__arrow {
-  width: 1rem;
-  height: 1rem;
-  transition: transform 160ms ease;
-}
-.se-cta:hover .se-cta__arrow {
-  transform: translateX(2px);
-}
-
-/* ---------------- Groups and nodes ---------------- */
-.se-group {
-  min-width: 0;
-}
-.se-group--affiliations {
-  grid-area: affiliations;
-}
-.se-group--projects {
-  grid-area: projects;
-}
-.se-group__label {
-  margin: 0 0 1.25rem;
-  font-size: 0.6875rem;
-  line-height: 1.3;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: hsl(var(--se-ink) / 0.42);
-}
-.se-group__nodes {
+.se-nodes {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+.se-node__in {
+  animation: se-node-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(620ms + var(--se-i, 0) * 180ms);
+}
+@keyframes se-node-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.94);
+  }
+}
+
+.se-node__drift {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-}
-.se-node {
-  display: flex;
   align-items: center;
-  gap: 0.875rem;
-  min-width: 0;
+  text-align: center;
 }
-/* Logo tile. ETAS's navy ring is illegible directly on the night sky, so
-   every mark sits on the same small neutral matte tile: brand colours stay
-   untouched and all four read with comparable weight. */
+
+.se-node__halo {
+  position: absolute;
+  left: 50%;
+  top: var(--se-halo-y, 28px);
+  width: var(--se-halo, 150px);
+  height: var(--se-halo, 150px);
+  margin: calc(var(--se-halo, 150px) / -2) 0 0 calc(var(--se-halo, 150px) / -2);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--se-glow) / var(--se-glow-a, 0.2)),
+    rgb(var(--se-glow) / 0.07) 45%,
+    transparent 100%
+  );
+  z-index: -1;
+}
+
 .se-node__mark {
-  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border-radius: 10px;
-  background: #e7e8eb;
-  border: 1px solid rgb(255 255 255 / 0.14);
+  height: var(--se-logo-h, 56px);
 }
 .se-node__logo {
   display: block;
   width: auto;
-  height: var(--se-logo-h, 28px);
-  max-width: 2.5rem;
-  object-fit: contain;
+  height: var(--se-logo-h, 56px);
+  max-width: none;
   user-select: none;
   -webkit-user-drag: none;
 }
+
 .se-node__caption {
+  margin: 0.85rem 0 0;
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
-  line-height: 1.35;
+  align-items: center;
+  gap: 0.2rem;
+  line-height: 1.3;
 }
 .se-node__name {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 500;
-  color: hsl(var(--se-ink) / 0.82);
+  letter-spacing: 0.01em;
+  color: hsl(var(--foreground) / 0.82);
 }
 .se-node__role {
-  font-size: 0.75rem;
-  color: hsl(var(--se-ink) / 0.48);
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  color: hsl(var(--muted-foreground) / 0.9);
 }
 
-.se-lines {
-  display: none;
+/* Per-brand glow tint and logo size. */
+.se-node--applify {
+  --se-x: calc(-1 * clamp(330px, 24vw, 560px));
+  --se-y: calc(-1 * clamp(120px, 17vh, 220px));
+  --se-glow: 242 40 40;
+  --se-logo-h: 54px;
+}
+.se-node--ghost {
+  --se-x: clamp(340px, 25vw, 580px);
+  --se-y: calc(-1 * clamp(40px, 8vh, 110px));
+  --se-glow: 110 240 80;
+  --se-logo-h: 62px;
+}
+.se-node--etas {
+  --se-x: calc(-1 * clamp(310px, 22vw, 500px));
+  --se-y: clamp(130px, 20vh, 250px);
+  /* Cool white: lifts the navy ring of the mark off the dark sky. */
+  --se-glow: 200 214 255;
+  --se-glow-a: 0.26;
+  --se-logo-h: 44px;
 }
 
-/* ---------------- Desktop: constellation around the card ---------------- */
+/* ---------------- Desktop: nodes in the sky ---------------- */
 @media (min-width: 1200px) {
-  .se-stage {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem) minmax(0, 1fr);
-    grid-template-areas: "affiliations card projects";
-    align-items: center;
-    column-gap: clamp(4.5rem, 7vw, 8rem);
-    max-width: 82rem;
-    margin: 0 auto;
+  .se-constellation {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
   }
   .se-lines {
-    display: block;
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     overflow: visible;
-    pointer-events: none;
-    z-index: -1;
   }
-  .se-lines line {
-    stroke: var(--se-line);
+  .se-line line {
     stroke-width: 1;
-    vector-effect: non-scaling-stroke;
     shape-rendering: geometricPrecision;
   }
+  .se-line__dot {
+    fill: rgb(170 196 255 / 0.55);
+  }
+  .se-line {
+    animation: se-fade-in 1600ms var(--ease-standard, ease) both;
+    animation-delay: calc(380ms + var(--se-i, 0) * 120ms);
+  }
+  .se-node {
+    position: absolute;
+    /* Placed relative to the card (the page centre), not the viewport edge,
+       so the nodes stay in the negative space from 1200px to 2560px+. */
+    left: calc(50% + var(--se-x));
+    top: calc(50% + var(--se-y));
+    width: 13rem;
+    margin-left: -6.5rem;
+    /* Anchor the logo centre (not the caption) on the line endpoint. */
+    margin-top: calc(var(--se-logo-h) / -2);
+    pointer-events: auto;
+  }
+  .se-node__drift {
+    animation: se-drift var(--se-period, 11s) ease-in-out infinite alternate;
+    animation-delay: calc(var(--se-i, 0) * -3.7s);
+  }
+  .se-node__halo {
+    top: calc(var(--se-logo-h) / 2);
+  }
 
-  /* Each side reads towards the card: affiliations are right-aligned with
-     the logo nearest the card, projects left-aligned. The second node of
-     each group sits further out and further down, so the four points read
-     as a constellation rather than as two lists. */
-  .se-group {
-    display: flex;
-    flex-direction: column;
+  /* Depth: farther nodes are dimmer, drift less and sit smaller (logo
+     heights above); no scale transform, so captions stay pixel-crisp. */
+  .se-node--applify .se-node__drift {
+    --se-period: 12s;
+    --se-dx: 3px;
+    --se-dy: -5px;
   }
-  .se-group--affiliations {
-    align-items: flex-end;
-    text-align: right;
+  .se-node--ghost .se-node__drift {
+    --se-period: 14s;
+    --se-dx: -4px;
+    --se-dy: 4px;
   }
-  .se-group--projects {
-    align-items: flex-start;
-    text-align: left;
+  .se-node--ghost {
+    opacity: 0.94;
   }
-  .se-group__nodes {
-    gap: 2.75rem;
+  .se-node--etas .se-node__drift {
+    --se-period: 10s;
+    --se-dx: 2px;
+    --se-dy: -3px;
   }
-  .se-group--affiliations .se-group__nodes {
-    align-items: flex-end;
-  }
-  .se-group--affiliations .se-node {
-    flex-direction: row-reverse;
-  }
-  .se-group--affiliations .se-node__caption {
-    align-items: flex-end;
-  }
-  .se-group--affiliations .se-node + .se-node {
-    margin-right: 2.5rem;
-  }
-  .se-group--projects .se-node + .se-node {
-    margin-left: 2.5rem;
-  }
-  .se-node__caption {
-    max-width: 15rem;
+  .se-node--etas {
+    opacity: 0.88;
   }
 }
 
-/* ---------------- Below 1200px: groups under the card ---------------- */
+@keyframes se-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes se-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--se-dx, 2px), var(--se-dy, -4px), 0);
+  }
+}
+
+/* ---------------- Below 1200px: one row under the card ---------------- */
 @media (max-width: 1199.98px) {
-  .star-entry-world.auth-world {
+  .star-entry-world {
     align-content: center;
+    row-gap: clamp(1.75rem, 4.5vh, 2.75rem);
   }
-  .se-stage {
+  .se-constellation {
+    position: relative;
+    z-index: 1;
+    order: 2;
+    width: 100%;
+    max-width: 34rem;
+  }
+  .se-lines {
+    display: none;
+  }
+  .se-nodes {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "card card"
-      "affiliations projects";
-    column-gap: 2rem;
-    row-gap: 2.5rem;
-    max-width: 36rem;
-    margin: 0 auto;
-  }
-  .se-group__label {
-    margin-bottom: 1rem;
-  }
-  .se-group__nodes {
-    gap: 1rem;
-  }
-}
-
-@media (max-width: 639.98px) {
-  .se-stage {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "card"
-      "affiliations"
-      "projects";
-    row-gap: 2rem;
-    padding: 0 0.125rem;
-  }
-  .se-group__nodes {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
     align-items: start;
   }
   .se-node {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.625rem;
+    min-width: 0;
   }
-  .se-card__name {
-    font-size: 2rem;
+  .se-node__drift {
+    /* A row of logos with captions; give each mark the same box height. */
+    padding-top: 0.25rem;
   }
-  .se-cta {
-    width: 100%;
+  .se-node__logo {
+    height: calc(var(--se-logo-h) * 0.62);
+  }
+  .se-node__mark {
+    height: 2.75rem;
+  }
+  .se-node__halo {
+    --se-halo: 96px;
+    top: calc(1.375rem + 0.25rem);
+  }
+  .se-node__caption {
+    margin-top: 0.6rem;
+  }
+  .se-node__name {
+    font-size: 0.6875rem;
+  }
+  .se-node__role {
+    font-size: 0.625rem;
   }
 }
 
-/* ---------------- Reduced motion ---------------- */
+@media (max-width: 1199.98px) and (min-width: 641px) {
+  .se-node__mark {
+    height: 3.25rem;
+  }
+  .se-node__logo {
+    height: calc(var(--se-logo-h) * 0.78);
+  }
+  .se-node__halo {
+    --se-halo: 120px;
+    top: calc(1.625rem + 0.25rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .space-field.space-field[data-space-stage] .space-stars {
-    animation: none;
-    opacity: 0.28;
-  }
-  .se-stage,
-  .se-cta,
-  .se-cta__arrow {
+  .se-node__in,
+  .se-node__drift,
+  .se-line {
     animation: none !important;
-    transition: none !important;
   }
-  .se-cta:hover .se-cta__arrow {
-    transform: none;
+  .star-entry-world .se-constellation {
+    transition: opacity 160ms linear;
   }
 }
