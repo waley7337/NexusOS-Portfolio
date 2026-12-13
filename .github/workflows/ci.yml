@@ -24,3 +24,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Upwork-safe work build contains no contact data
+        run: npm run build:work

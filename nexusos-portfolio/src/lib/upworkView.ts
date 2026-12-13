@@ -9,6 +9,8 @@ import { l10n } from "~/i18n/l10n";
 const KEY = "portfolio:view";
 
 export function isUpworkView(): boolean {
+  // The work build is always the Upwork-safe view, on any host.
+  if (__PORTFOLIO_WORK_BUILD__) return true;
   if (typeof window === "undefined") return false;
   try {
     // The dedicated Upwork hosts are always the Upwork-safe view.

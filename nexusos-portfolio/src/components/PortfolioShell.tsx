@@ -92,6 +92,23 @@ export function PortfolioShell({ children, onReplayIntro }: { children: ReactNod
     smoothNav.current = reduced ? null : id;
     target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     window.history.replaceState(null, "", `#${id}`);
+    // Lazy images and media above the target can grow while the smooth
+    // scroll runs, leaving the section below the scroll-spy line (measured:
+    // 26 px short on a 360 px screen, so the tab highlighted the previous
+    // section). When the scroll ends, snap the target back into place.
+    const main = mainRef.current;
+    if (!main) return;
+    let done = false;
+    const settle = () => {
+      if (done || smoothNav.current !== (reduced ? null : id)) return;
+      done = true;
+      main.removeEventListener("scrollend", settle);
+      window.clearTimeout(fallback);
+      target.scrollIntoView({ behavior: "auto", block: "start" });
+      smoothNav.current = null;
+    };
+    main.addEventListener("scrollend", settle);
+    const fallback = window.setTimeout(settle, 1800);
   };
 
   useEffect(() => {

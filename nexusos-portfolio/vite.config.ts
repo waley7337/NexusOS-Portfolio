@@ -26,12 +26,24 @@ const SHARED_PACKAGES = [
 
 const mediaApproved = dispomonsterMediaApproved();
 
+/**
+ * PORTFOLIO_VARIANT=work builds the Upwork-safe site: direct contact values
+ * (email, phone, affiliation addresses) are replaced at compile time, so they
+ * are absent from the generated JavaScript, not only from the rendered page.
+ * scripts/check-work-build.mjs verifies the output.
+ */
+const workBuild = process.env.PORTFOLIO_VARIANT === "work";
+if (workBuild && mediaApproved) {
+  throw new Error("PORTFOLIO_VARIANT=work must never be combined with PORTFOLIO_DISPOMONSTER_MEDIA=approved.");
+}
+
 const pkgDir = (name: string) => path.dirname(require.resolve(`${name}/package.json`));
 
 export default defineConfig({
   plugins: [react(), privateMedia(mediaApproved)],
   define: {
     __DISPOMONSTER_MEDIA_APPROVED__: JSON.stringify(mediaApproved),
+    __PORTFOLIO_WORK_BUILD__: JSON.stringify(workBuild),
   },
   resolve: {
     alias: [

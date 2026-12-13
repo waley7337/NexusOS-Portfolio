@@ -20,13 +20,13 @@ export const personalEmail = profile.email;
 export const affiliations: Affiliation[] = [
   {
     company: "Applify GmbH",
-    email: "waley.elnagdi@applify.at",
+    email: __PORTFOLIO_WORK_BUILD__ ? "" : "waley.elnagdi@applify.at",
     logo: "/brand/applify.png",
     role: l10n("Backend & Systems Engineer", "Backend- & Systems-Engineer", "Ingénieur backend & systèmes"),
   },
   {
     company: "ETAS High-Tech Systems GmbH",
-    email: "waley.elnagdi@etas.at",
+    email: __PORTFOLIO_WORK_BUILD__ ? "" : "waley.elnagdi@etas.at",
     logo: "/brand/etas.png",
   },
 ];
