@@ -47,7 +47,7 @@ describe("App", () => {
     const menu = createEvent.contextMenu(door);
     fireEvent(door, menu);
     expect(menu.defaultPrevented).toBe(true);
-    expect(screen.getByRole("button", { name: /explore my work/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /enter portfolio/i })).toBeEnabled();
   });
 
   it("deep links skip the intro and render every section", () => {
