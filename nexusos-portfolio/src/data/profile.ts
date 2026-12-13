@@ -27,9 +27,10 @@ export const profile = {
     "Neben meiner Position bei der Applify GmbH für freiberufliche Remote-Projekte verfügbar",
     "Disponible pour des missions freelance à distance, en parallèle de mon poste chez Applify GmbH",
   ),
-  email: "waleyelnagdi7@gmail.com",
+  // Compiled out of the work (Upwork-safe) build; see vite.config.ts.
+  email: __PORTFOLIO_WORK_BUILD__ ? "" : "waleyelnagdi7@gmail.com",
   github: "https://github.com/waley7337",
-  phone: "+43 676 5119613",
+  phone: __PORTFOLIO_WORK_BUILD__ ? "" : "+43 676 5119613",
   liveApp: {
     url: "https://nexuops.com/login",
     host: "nexuops.com",
