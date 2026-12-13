@@ -41,7 +41,7 @@ describe("entrance constellation", () => {
     const items = within(constellation).getAllByRole("listitem");
     expect(items).toHaveLength(3);
 
-    const [applify, ghost, etas] = items;
+    const [applify, etas, ghost] = items;
     expect(within(applify).getByRole("img", { name: applifyAlt })).toHaveAttribute("src", "/brand/applify.png");
     expect(applify).toHaveTextContent("Applify GmbH");
     expect(applify).toHaveTextContent(applifyRole);
@@ -54,6 +54,20 @@ describe("entrance constellation", () => {
     expect(within(etas).getByRole("img")).toHaveAttribute("src", "/brand/etas.png");
     expect(within(etas).getByRole("img").getAttribute("alt")).toMatch(/ETAS High-Tech Systems GmbH/);
     expect(etas.querySelector(".se-node__caption")?.textContent).toBe("ETAS High-Tech Systems GmbH");
+  });
+
+  it("shows all four marks in one row with NexusOS in the centre and no lines or halos", () => {
+    const row = renderEntrance("en");
+    const [start, centre, end] = [...row.children];
+    expect(start.querySelectorAll("img")).toHaveLength(2);
+    expect(within(start as HTMLElement).getByRole("img", { name: "Applify GmbH logo" })).toBeInTheDocument();
+    expect(start.querySelectorAll("img")[1]).toHaveAttribute("src", "/brand/etas.png");
+    expect(within(centre as HTMLElement).getByRole("img", { name: "NexusOS" })).toHaveAttribute("src", "/brand/nexusos-wordmark.png");
+    expect(end.querySelectorAll("img")).toHaveLength(1);
+    expect(end.querySelector("img")).toHaveAttribute("src", "/brand/ghost-protocol.png");
+    expect(screen.getAllByRole("img", { name: "NexusOS" })).toHaveLength(1);
+    expect(row.querySelector("svg, line, .se-node__halo")).toBeNull();
+    expect(css).not.toMatch(/box-shadow|drop-shadow|filter\s*:|background(-color)?\s*:/);
   });
 
   it("serves every logo from public/brand with documented provenance", () => {

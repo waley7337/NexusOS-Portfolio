@@ -15,8 +15,8 @@
  *
  * Under reduced motion the swap is immediate, as in LoginPage.
  *
- * Around the card, EntranceConstellation places the owner's affiliation and
- * own project as logo nodes in the sky; it fades out with the card.
+ * Above the card, EntranceConstellation shows one centred row of logos with
+ * the NexusOS wordmark in the middle; it fades out with the card.
  */
 import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
@@ -59,18 +59,9 @@ export function StarEntry({ onEnter }: { onEnter: () => void }) {
       data-auth-stage={immersing ? "leaving" : "idle"}
       data-testid="star-entry"
     >
-      <EntranceConstellation />
       <div className="auth-column">
         <div className="auth-identity">
-          <img
-            className="nexusos-wordmark-img"
-            src="/brand/nexusos-wordmark.png"
-            alt="NexusOS"
-            width={196}
-            height={30}
-            draggable={false}
-          />
-          <p className="auth-tagline">{t(ui.portfolioWord)}</p>
+          <EntranceConstellation />
         </div>
 
         <div className="auth-panel">
